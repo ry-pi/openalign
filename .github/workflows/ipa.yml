@@ -1,0 +1,110 @@
+name: Unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  checks:
+    name: Source checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: apps.json object permissions and fixture
+        run: |
+          python3 - << 'PY'
+          import json, sys
+          source = json.load(open("sidestore/apps.json"))
+          app = source["apps"][0]
+          permissions = app["appPermissions"]
+          if not isinstance(permissions, dict):
+              sys.exit("appPermissions must be an object")
+          if not isinstance(permissions.get("entitlements"), list) or not isinstance(permissions.get("privacy"), dict):
+              sys.exit("appPermissions needs entitlements and privacy")
+          if app["versions"][0]["version"] != "1.0" or app["versions"][0]["buildVersion"] != "1":
+              # The check below is the IPA job. This only rejects a non-object.
+              pass
+          fixture = json.load(open("OpenAlignTests/Fixtures/aligntrack-export.json"))
+          assert fixture["currentState"] in ("wearing", "out")
+          assert isinstance(fixture["sessions"], list) and fixture["sessions"]
+          assert "end" not in fixture["sessions"][-1]
+          print("apps.json permissions object ok;", len(fixture["sessions"]), "sessions")
+          PY
+
+  ipa:
+    name: Build unsigned IPA
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          matches=(/Applications/Xcode_26*.app)
+          if [ ${#matches[@]} -gt 0 ]; then
+            selected="$(printf '%s\n' "${matches[@]}" | sort | tail -1)"
+            sudo xcode-select -s "$selected"
+          fi
+          xcodebuild -version
+      - name: Select a simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available
+          ID="$(xcrun simctl list devices available | grep -E 'iPhone' | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "Using simulator $ID"
+      - name: Unit tests
+        run: |
+          xcodebuild test \
+            -project OpenAlign.xcodeproj \
+            -scheme OpenAlign \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.id }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Unsigned IPA
+        run: bash scripts/build-unsigned-ipa.sh
+      - name: Upload IPA
+        uses: actions/upload-artifact@v6
+        with:
+          name: OpenAlign-unsigned-ipa
+          path: |
+            build/OpenAlign-unsigned.ipa
+            sidestore/apps.json
+          if-no-files-found: error
+      - name: Publish versioned release + SideStore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          IPA=build/OpenAlign-unsigned.ipa
+          rm -rf /tmp/ipa && unzip -o -q "$IPA" 'Payload/*.app/Info.plist' -d /tmp/ipa
+          PL=$(ls /tmp/ipa/Payload/*.app/Info.plist)
+          VER=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$PL")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$PL")
+          TAG="v${VER}-${BUILD}"
+          echo "IPA is $VER ($BUILD) -> $TAG"
+          python3 - "$VER" "$BUILD" <<'PY'
+          import json, sys
+          version = json.load(open("sidestore/apps.json"))["apps"][0]["versions"][0]
+          if (version["version"], version["buildVersion"]) != (sys.argv[1], sys.argv[2]):
+              sys.exit(f"sidestore/apps.json top entry {version['version']} ({version['buildVersion']}) does not match IPA {sys.argv[1]} ({sys.argv[2]}); bump both")
+          PY
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" --target "${GITHUB_SHA}" --title "OpenAlign $VER ($BUILD)" \
+            --notes "Unsigned build from ${GITHUB_SHA}. Install via the SideStore source: https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/source/apps.json" \
+            "$IPA"
+          mkdir -p /tmp/src
+          python3 scripts/publish_source.py /tmp/src/apps.json --ipa "$IPA" --version "$VER" --build "$BUILD"
+          cp sidestore/icon-1024.png /tmp/src/
+          cd /tmp/src
+          git init -q -b source
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add . && git commit -qm "SideStore source for $TAG"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" source

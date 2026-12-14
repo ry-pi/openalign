@@ -1,0 +1,632 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		ED6D406BB1B134C56E4FE8A1 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 827962EEADF2359B92FB7CC3 /* AppModel.swift */; };
+		223A4A29A895EAC55720B250 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 537887E302EE8F0AB7B7B10C /* AppShortcuts.swift */; };
+		D2EDF12C3D89A7DB15EA445D /* OpenAlignApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A874DD5AC2CCA785E2D968 /* OpenAlignApp.swift */; };
+		B94F2DF76C93B9D737C91773 /* AlignDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39C1E71FBD477D59C24DB09 /* AlignDocument.swift */; };
+		9C28958774F60A532B66B373 /* AlignMutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 012A42876B8D4121B4346BEA /* AlignMutations.swift */; };
+		D3280A015279BA616BE017C9 /* AlignerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B0D9C0F45CF601DE33663C /* AlignerIntents.swift */; };
+		D62589E21C0F05688D4AD480 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45154BC240C2D7B4360ED3E2 /* AppGroup.swift */; };
+		2FE2D79002B41165ED5B67D9 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE28F5D23256DBFE46A6DE46 /* Copy.swift */; };
+		09B95B78DF2528CC8BF2AB69 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE010833326B6FE4B951E70 /* JSONValue.swift */; };
+		5AAC84D58B21967E7CC429AE /* WearMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FCC5B6F7DC27B63705820DE /* WearMath.swift */; };
+		3595C60A85F34A0E7AC17637 /* WearStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4087D9397BDA62DAC707F634 /* WearStore.swift */; };
+		28966921D5D8E8BC9691CCAF /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4340AA1AEFF2649D94D0F7C /* Theme.swift */; };
+		1DA2B8658A0E661B463EE2A5 /* DebugView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4522B2998F7D1C8511C37A5 /* DebugView.swift */; };
+		B02BE335338FCA2A6FC3C566 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3462CBDE1202E8D164B720D5 /* HistoryView.swift */; };
+		B3BDC5246335A3AE1D95B96C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D62CF1F29CC0B1F8EBA6FBF /* HomeView.swift */; };
+		A2687DFF5EFC464E25E2C81C /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2724E17796B58B0C2BA8BE81 /* OnboardingView.swift */; };
+		7B54F92F0EA001C9EA11EDA7 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D392602326FF4FC99CEA9ED3 /* RootView.swift */; };
+		191B30592D43E5D9CFC37AD2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DC706A33CD480F9FFC7C51 /* SettingsView.swift */; };
+		6F9755E819C5E7A9F6654960 /* TrayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EB0BD4D5627A543268A011 /* TrayView.swift */; };
+		2EDAABDEDC424A658A47465A /* AlignDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = D39C1E71FBD477D59C24DB09 /* AlignDocument.swift */; };
+		7D9559BEF7E360F4565F9CC0 /* AlignMutations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 012A42876B8D4121B4346BEA /* AlignMutations.swift */; };
+		EBF16E30FD9A94ACCFFF8E62 /* AlignerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B0D9C0F45CF601DE33663C /* AlignerIntents.swift */; };
+		712450C952FEC22F19FDF28B /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45154BC240C2D7B4360ED3E2 /* AppGroup.swift */; };
+		945A5FA79D43461A01BFF161 /* Copy.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE28F5D23256DBFE46A6DE46 /* Copy.swift */; };
+		319962670D196E010B522307 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFE010833326B6FE4B951E70 /* JSONValue.swift */; };
+		5A4BD58F5286983229086747 /* WearMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FCC5B6F7DC27B63705820DE /* WearMath.swift */; };
+		0E47D4BD7E6B02A816519C91 /* WearStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4087D9397BDA62DAC707F634 /* WearStore.swift */; };
+		E97D039A915D3249211E5D1E /* AlignerControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD8E4A81A5119AE66646AEB3 /* AlignerControl.swift */; };
+		08235CE3769B642CD6F7BC5A /* StatusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4A91D9CCA94126DF774A42 /* StatusWidget.swift */; };
+		22E1A98148078F45B272ACA0 /* WidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984A680E41488EEFA6D618AA /* WidgetsBundle.swift */; };
+		86A56985BD1CC20F6F6013E5 /* RoundTripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */; };
+		314B8513DCF3998E8E6DFADC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBBAD688B0AE1F75C1D21977 /* Assets.xcassets */; };
+		626D09263F8AFD41FBAAA23E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E81A504A0ACEA21DA1D66D96 /* PrivacyInfo.xcprivacy */; };
+		48A5E5C8D57FB008C163F672 /* aligntrack-export.json in Resources */ = {isa = PBXBuildFile; fileRef = FF540BA946717F4E6D7BC647 /* aligntrack-export.json */; };
+		AA475080A3D201BC9CE37301 /* OpenAlignWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C47665D1BA4105DF9684DC4 /* OpenAlignWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+/* Begin PBXContainerItemProxy section */
+		0DD22CB6C2E8E29B0AF6C12D /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */; proxyType = 1; remoteGlobalIDString = A5A0AA9F4FB5BC8D9254438A; remoteInfo = OpenAlignWidgets; };
+/* End PBXContainerItemProxy section */
+/* Begin PBXCopyFilesBuildPhase section */
+		F0AB04EE052351C80F3286E9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA475080A3D201BC9CE37301 /* OpenAlignWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+/* Begin PBXFileReference section */
+		827962EEADF2359B92FB7CC3 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel.swift"; sourceTree = "<group>"; };
+		537887E302EE8F0AB7B7B10C /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppShortcuts.swift"; sourceTree = "<group>"; };
+		E6A874DD5AC2CCA785E2D968 /* OpenAlignApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OpenAlignApp.swift"; sourceTree = "<group>"; };
+		D39C1E71FBD477D59C24DB09 /* AlignDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlignDocument.swift"; sourceTree = "<group>"; };
+		012A42876B8D4121B4346BEA /* AlignMutations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlignMutations.swift"; sourceTree = "<group>"; };
+		A6B0D9C0F45CF601DE33663C /* AlignerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlignerIntents.swift"; sourceTree = "<group>"; };
+		45154BC240C2D7B4360ED3E2 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppGroup.swift"; sourceTree = "<group>"; };
+		CE28F5D23256DBFE46A6DE46 /* Copy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Copy.swift"; sourceTree = "<group>"; };
+		BFE010833326B6FE4B951E70 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JSONValue.swift"; sourceTree = "<group>"; };
+		8FCC5B6F7DC27B63705820DE /* WearMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WearMath.swift"; sourceTree = "<group>"; };
+		4087D9397BDA62DAC707F634 /* WearStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WearStore.swift"; sourceTree = "<group>"; };
+		F4340AA1AEFF2649D94D0F7C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
+		E4522B2998F7D1C8511C37A5 /* DebugView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DebugView.swift"; sourceTree = "<group>"; };
+		3462CBDE1202E8D164B720D5 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HistoryView.swift"; sourceTree = "<group>"; };
+		9D62CF1F29CC0B1F8EBA6FBF /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeView.swift"; sourceTree = "<group>"; };
+		2724E17796B58B0C2BA8BE81 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
+		D392602326FF4FC99CEA9ED3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
+		95DC706A33CD480F9FFC7C51 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
+		A0EB0BD4D5627A543268A011 /* TrayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TrayView.swift"; sourceTree = "<group>"; };
+		DD8E4A81A5119AE66646AEB3 /* AlignerControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlignerControl.swift"; sourceTree = "<group>"; };
+		DA4A91D9CCA94126DF774A42 /* StatusWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StatusWidget.swift"; sourceTree = "<group>"; };
+		984A680E41488EEFA6D618AA /* WidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetsBundle.swift"; sourceTree = "<group>"; };
+		533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundTripTests.swift"; sourceTree = "<group>"; };
+		BBBAD688B0AE1F75C1D21977 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		E81A504A0ACEA21DA1D66D96 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		FF540BA946717F4E6D7BC647 /* aligntrack-export.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "aligntrack-export.json"; sourceTree = "<group>"; };
+		929BB7E71EB1791185A9F4AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		3958615DFD6ED8E60C304B0B /* OpenAlign.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "OpenAlign.entitlements"; sourceTree = "<group>"; };
+		09C794878F1E9911DAD4D531 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		67D8E3FB429EA68F97C183AA /* OpenAlignWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "OpenAlignWidgets.entitlements"; sourceTree = "<group>"; };
+		B6CDB6E5D160E013280D3C68 /* OpenAlign.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenAlign.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C47665D1BA4105DF9684DC4 /* OpenAlignWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OpenAlignWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E02A90D9643568EA39115CFB /* OpenAlignTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenAlignTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+/* Begin PBXFrameworksBuildPhase section */
+		2D3446C63F9EEB9172CAE05B /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		23120BCE61A9E306110DC024 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		CC40A40B1A5630AD4E7C4B11 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+/* Begin PBXGroup section */
+		DF891E785808226D241F246E = {
+			isa = PBXGroup;
+			children = (
+				00333BA03B201F2186349A29 /* OpenAlign */,
+				9D2658B1C73B2D79F97B117F /* OpenAlignWidgets */,
+				9C30E08367A16DAF0BF357AF /* OpenAlignTests */,
+				00C45FD35CB0F9C5F764F070 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		00C45FD35CB0F9C5F764F070 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B6CDB6E5D160E013280D3C68 /* OpenAlign.app */,
+				4C47665D1BA4105DF9684DC4 /* OpenAlignWidgets.appex */,
+				E02A90D9643568EA39115CFB /* OpenAlignTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		00333BA03B201F2186349A29 /* OpenAlign */ = {
+			isa = PBXGroup;
+			children = (
+				203B52414C2C5B1C047B2646 /* Shared */,
+				6AAE017A0870EFD6F9E4B876 /* Views */,
+				827962EEADF2359B92FB7CC3 /* AppModel.swift */,
+				537887E302EE8F0AB7B7B10C /* AppShortcuts.swift */,
+				BBBAD688B0AE1F75C1D21977 /* Assets.xcassets */,
+				929BB7E71EB1791185A9F4AB /* Info.plist */,
+				3958615DFD6ED8E60C304B0B /* OpenAlign.entitlements */,
+				E6A874DD5AC2CCA785E2D968 /* OpenAlignApp.swift */,
+				E81A504A0ACEA21DA1D66D96 /* PrivacyInfo.xcprivacy */,
+				F4340AA1AEFF2649D94D0F7C /* Theme.swift */
+			);
+			path = OpenAlign;
+			sourceTree = "<group>";
+		};
+		203B52414C2C5B1C047B2646 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D39C1E71FBD477D59C24DB09 /* AlignDocument.swift */,
+				012A42876B8D4121B4346BEA /* AlignMutations.swift */,
+				A6B0D9C0F45CF601DE33663C /* AlignerIntents.swift */,
+				45154BC240C2D7B4360ED3E2 /* AppGroup.swift */,
+				CE28F5D23256DBFE46A6DE46 /* Copy.swift */,
+				BFE010833326B6FE4B951E70 /* JSONValue.swift */,
+				8FCC5B6F7DC27B63705820DE /* WearMath.swift */,
+				4087D9397BDA62DAC707F634 /* WearStore.swift */
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		6AAE017A0870EFD6F9E4B876 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E4522B2998F7D1C8511C37A5 /* DebugView.swift */,
+				3462CBDE1202E8D164B720D5 /* HistoryView.swift */,
+				9D62CF1F29CC0B1F8EBA6FBF /* HomeView.swift */,
+				2724E17796B58B0C2BA8BE81 /* OnboardingView.swift */,
+				D392602326FF4FC99CEA9ED3 /* RootView.swift */,
+				95DC706A33CD480F9FFC7C51 /* SettingsView.swift */,
+				A0EB0BD4D5627A543268A011 /* TrayView.swift */
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9C30E08367A16DAF0BF357AF /* OpenAlignTests */ = {
+			isa = PBXGroup;
+			children = (
+				3B82B6B232667D478C7747ED /* Fixtures */,
+				533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */
+			);
+			path = OpenAlignTests;
+			sourceTree = "<group>";
+		};
+		3B82B6B232667D478C7747ED /* Fixtures */ = {
+			isa = PBXGroup;
+			children = (
+				FF540BA946717F4E6D7BC647 /* aligntrack-export.json */
+			);
+			path = Fixtures;
+			sourceTree = "<group>";
+		};
+		9D2658B1C73B2D79F97B117F /* OpenAlignWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				DD8E4A81A5119AE66646AEB3 /* AlignerControl.swift */,
+				09C794878F1E9911DAD4D531 /* Info.plist */,
+				67D8E3FB429EA68F97C183AA /* OpenAlignWidgets.entitlements */,
+				DA4A91D9CCA94126DF774A42 /* StatusWidget.swift */,
+				984A680E41488EEFA6D618AA /* WidgetsBundle.swift */
+			);
+			path = OpenAlignWidgets;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		29C7B681C8D62CBAC94D51C0 /* OpenAlign */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8A4C137FDF67CE32F42E0D24 /* Build configuration list for PBXNativeTarget "OpenAlign" */;
+			buildPhases = (
+				507A349611DBB42F9CF9069B /* Sources */,
+				2D3446C63F9EEB9172CAE05B /* Frameworks */,
+				4C29BBC16528FEA9E858725B /* Resources */,
+				F0AB04EE052351C80F3286E9 /* Embed Foundation Extensions */,
+			);
+			buildRules = ();
+			dependencies = (
+				D4A9F4575995553F848634DB /* PBXTargetDependency */,
+			);
+			name = OpenAlign;
+			productName = OpenAlign;
+			productReference = B6CDB6E5D160E013280D3C68 /* OpenAlign.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A5A0AA9F4FB5BC8D9254438A /* OpenAlignWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B6BE2DA7EACB4131BF9096D /* Build configuration list for PBXNativeTarget "OpenAlignWidgets" */;
+			buildPhases = (
+				63CE7886BFE0F651D1CD249B /* Sources */,
+				23120BCE61A9E306110DC024 /* Frameworks */,
+				B47405A05EA438C6AC43B8A7 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = OpenAlignWidgets;
+			productName = OpenAlignWidgets;
+			productReference = 4C47665D1BA4105DF9684DC4 /* OpenAlignWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		7EC8F98B7A265120217712DE /* OpenAlignTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CA25E31FA3A46B2171497E0D /* Build configuration list for PBXNativeTarget "OpenAlignTests" */;
+			buildPhases = (
+				283236DFCBED01B817B33E02 /* Sources */,
+				CC40A40B1A5630AD4E7C4B11 /* Frameworks */,
+				868C2D0100C5F6D76CC6F758 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				9F27D8D1F7C8645BD8115973 /* PBXTargetDependency */,
+			);
+			name = OpenAlignTests;
+			productName = OpenAlignTests;
+			productReference = E02A90D9643568EA39115CFB /* OpenAlignTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; };
+			buildConfigurationList = 6D6194B745F9FCF78E19905D /* Build configuration list for PBXProject "OpenAlign" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = DF891E785808226D241F246E;
+			productRefGroup = 00C45FD35CB0F9C5F764F070 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				29C7B681C8D62CBAC94D51C0 /* OpenAlign */,
+				A5A0AA9F4FB5BC8D9254438A /* OpenAlignWidgets */,
+				7EC8F98B7A265120217712DE /* OpenAlignTests */,
+			);
+		};
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+		4C29BBC16528FEA9E858725B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				314B8513DCF3998E8E6DFADC /* Assets.xcassets in Resources */,
+				626D09263F8AFD41FBAAA23E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B47405A05EA438C6AC43B8A7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		868C2D0100C5F6D76CC6F758 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				48A5E5C8D57FB008C163F672 /* aligntrack-export.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXSourcesBuildPhase section */
+		507A349611DBB42F9CF9069B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED6D406BB1B134C56E4FE8A1 /* AppModel.swift in Sources */,
+				223A4A29A895EAC55720B250 /* AppShortcuts.swift in Sources */,
+				D2EDF12C3D89A7DB15EA445D /* OpenAlignApp.swift in Sources */,
+				B94F2DF76C93B9D737C91773 /* AlignDocument.swift in Sources */,
+				9C28958774F60A532B66B373 /* AlignMutations.swift in Sources */,
+				D3280A015279BA616BE017C9 /* AlignerIntents.swift in Sources */,
+				D62589E21C0F05688D4AD480 /* AppGroup.swift in Sources */,
+				2FE2D79002B41165ED5B67D9 /* Copy.swift in Sources */,
+				09B95B78DF2528CC8BF2AB69 /* JSONValue.swift in Sources */,
+				5AAC84D58B21967E7CC429AE /* WearMath.swift in Sources */,
+				3595C60A85F34A0E7AC17637 /* WearStore.swift in Sources */,
+				28966921D5D8E8BC9691CCAF /* Theme.swift in Sources */,
+				1DA2B8658A0E661B463EE2A5 /* DebugView.swift in Sources */,
+				B02BE335338FCA2A6FC3C566 /* HistoryView.swift in Sources */,
+				B3BDC5246335A3AE1D95B96C /* HomeView.swift in Sources */,
+				A2687DFF5EFC464E25E2C81C /* OnboardingView.swift in Sources */,
+				7B54F92F0EA001C9EA11EDA7 /* RootView.swift in Sources */,
+				191B30592D43E5D9CFC37AD2 /* SettingsView.swift in Sources */,
+				6F9755E819C5E7A9F6654960 /* TrayView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		63CE7886BFE0F651D1CD249B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2EDAABDEDC424A658A47465A /* AlignDocument.swift in Sources */,
+				7D9559BEF7E360F4565F9CC0 /* AlignMutations.swift in Sources */,
+				EBF16E30FD9A94ACCFFF8E62 /* AlignerIntents.swift in Sources */,
+				712450C952FEC22F19FDF28B /* AppGroup.swift in Sources */,
+				945A5FA79D43461A01BFF161 /* Copy.swift in Sources */,
+				319962670D196E010B522307 /* JSONValue.swift in Sources */,
+				5A4BD58F5286983229086747 /* WearMath.swift in Sources */,
+				0E47D4BD7E6B02A816519C91 /* WearStore.swift in Sources */,
+				E97D039A915D3249211E5D1E /* AlignerControl.swift in Sources */,
+				08235CE3769B642CD6F7BC5A /* StatusWidget.swift in Sources */,
+				22E1A98148078F45B272ACA0 /* WidgetsBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		283236DFCBED01B817B33E02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86A56985BD1CC20F6F6013E5 /* RoundTripTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+/* Begin PBXTargetDependency section */
+		D4A9F4575995553F848634DB /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A5A0AA9F4FB5BC8D9254438A /* OpenAlignWidgets */; targetProxy = 0DD22CB6C2E8E29B0AF6C12D /* PBXContainerItemProxy */; };
+		9F27D8D1F7C8645BD8115973 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 29C7B681C8D62CBAC94D51C0 /* OpenAlign */; targetProxy = D36D33020B6BB89396BD1B34 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+/* Begin extra proxy */
+		D36D33020B6BB89396BD1B34 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */; proxyType = 1; remoteGlobalIDString = 29C7B681C8D62CBAC94D51C0; remoteInfo = OpenAlign; };
+/* End extra proxy */
+/* Begin XCBuildConfiguration section */
+		D4172F6E5EBFE002CD5F7DE7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							ALWAYS_SEARCH_USER_PATHS = NO;
+							CLANG_ENABLE_MODULES = YES;
+							CLANG_ENABLE_OBJC_ARC = YES;
+							COPY_PHASE_STRIP = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							SDKROOT = iphoneos;
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		C9CAF956A7C660E6865F2E2E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							ALWAYS_SEARCH_USER_PATHS = NO;
+							CLANG_ENABLE_MODULES = YES;
+							CLANG_ENABLE_OBJC_ARC = YES;
+							COPY_PHASE_STRIP = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							SDKROOT = iphoneos;
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		440E5A6917A92EC34723EB9D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							DEBUG_INFORMATION_FORMAT = dwarf;
+							ENABLE_TESTABILITY = YES;
+							MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+							ONLY_ACTIVE_ARCH = YES;
+							SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+							SWIFT_COMPILATION_MODE = singlefile;
+							SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+							VALIDATE_PRODUCT = NO;
+			
+							CODE_SIGNING_ALLOWED = NO;
+							CODE_SIGNING_REQUIRED = NO;
+							CODE_SIGN_IDENTITY = "";
+							CURRENT_PROJECT_VERSION = 1;
+							ENABLE_USER_SCRIPT_SANDBOXING = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							MARKETING_VERSION = 1.0;
+							SDKROOT = iphoneos;
+							SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+							CODE_SIGN_ENTITLEMENTS = OpenAlign/OpenAlign.entitlements;
+							GENERATE_INFOPLIST_FILE = NO;
+							INFOPLIST_FILE = OpenAlign/Info.plist;
+							LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+							PRODUCT_BUNDLE_IDENTIFIER = com.local.openalign;
+							PRODUCT_NAME = OpenAlign;
+			};
+			name = Debug;
+		};
+		82FD79508EEAC699C8B01C6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+							ENABLE_TESTABILITY = NO;
+							MTL_ENABLE_DEBUG_INFO = NO;
+							ONLY_ACTIVE_ARCH = NO;
+							SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+							SWIFT_COMPILATION_MODE = wholemodule;
+							SWIFT_OPTIMIZATION_LEVEL = "-O";
+							VALIDATE_PRODUCT = NO;
+			
+							CODE_SIGNING_ALLOWED = NO;
+							CODE_SIGNING_REQUIRED = NO;
+							CODE_SIGN_IDENTITY = "";
+							CURRENT_PROJECT_VERSION = 1;
+							ENABLE_USER_SCRIPT_SANDBOXING = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							MARKETING_VERSION = 1.0;
+							SDKROOT = iphoneos;
+							SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+							CODE_SIGN_ENTITLEMENTS = OpenAlign/OpenAlign.entitlements;
+							GENERATE_INFOPLIST_FILE = NO;
+							INFOPLIST_FILE = OpenAlign/Info.plist;
+							LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+							PRODUCT_BUNDLE_IDENTIFIER = com.local.openalign;
+							PRODUCT_NAME = OpenAlign;
+			};
+			name = Release;
+		};
+		6592A898115C013845FE6A7B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							DEBUG_INFORMATION_FORMAT = dwarf;
+							ENABLE_TESTABILITY = YES;
+							MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+							ONLY_ACTIVE_ARCH = YES;
+							SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+							SWIFT_COMPILATION_MODE = singlefile;
+							SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+							VALIDATE_PRODUCT = NO;
+			
+							CODE_SIGNING_ALLOWED = NO;
+							CODE_SIGNING_REQUIRED = NO;
+							CODE_SIGN_IDENTITY = "";
+							CURRENT_PROJECT_VERSION = 1;
+							ENABLE_USER_SCRIPT_SANDBOXING = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							MARKETING_VERSION = 1.0;
+							SDKROOT = iphoneos;
+							SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							CODE_SIGN_ENTITLEMENTS = OpenAlignWidgets/OpenAlignWidgets.entitlements;
+							GENERATE_INFOPLIST_FILE = NO;
+							INFOPLIST_FILE = OpenAlignWidgets/Info.plist;
+							LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+							PRODUCT_BUNDLE_IDENTIFIER = com.local.openalign.widgets;
+							PRODUCT_NAME = OpenAlignWidgets;
+							SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		B62C777516B88C44D48CD3F6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+							ENABLE_TESTABILITY = NO;
+							MTL_ENABLE_DEBUG_INFO = NO;
+							ONLY_ACTIVE_ARCH = NO;
+							SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+							SWIFT_COMPILATION_MODE = wholemodule;
+							SWIFT_OPTIMIZATION_LEVEL = "-O";
+							VALIDATE_PRODUCT = NO;
+			
+							CODE_SIGNING_ALLOWED = NO;
+							CODE_SIGNING_REQUIRED = NO;
+							CODE_SIGN_IDENTITY = "";
+							CURRENT_PROJECT_VERSION = 1;
+							ENABLE_USER_SCRIPT_SANDBOXING = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							MARKETING_VERSION = 1.0;
+							SDKROOT = iphoneos;
+							SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							CODE_SIGN_ENTITLEMENTS = OpenAlignWidgets/OpenAlignWidgets.entitlements;
+							GENERATE_INFOPLIST_FILE = NO;
+							INFOPLIST_FILE = OpenAlignWidgets/Info.plist;
+							LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+							PRODUCT_BUNDLE_IDENTIFIER = com.local.openalign.widgets;
+							PRODUCT_NAME = OpenAlignWidgets;
+							SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		A9EAA93E499DF2C43A46B515 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							DEBUG_INFORMATION_FORMAT = dwarf;
+							ENABLE_TESTABILITY = YES;
+							MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+							ONLY_ACTIVE_ARCH = YES;
+							SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+							SWIFT_COMPILATION_MODE = singlefile;
+							SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+							VALIDATE_PRODUCT = NO;
+			
+							CODE_SIGNING_ALLOWED = NO;
+							CODE_SIGNING_REQUIRED = NO;
+							CODE_SIGN_IDENTITY = "";
+							CURRENT_PROJECT_VERSION = 1;
+							ENABLE_USER_SCRIPT_SANDBOXING = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							MARKETING_VERSION = 1.0;
+							SDKROOT = iphoneos;
+							SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							BUNDLE_LOADER = "$(TEST_HOST)";
+							GENERATE_INFOPLIST_FILE = YES;
+							LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+							PRODUCT_BUNDLE_IDENTIFIER = com.local.openalign.tests;
+							PRODUCT_NAME = OpenAlignTests;
+							TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OpenAlign.app/OpenAlign";
+			};
+			name = Debug;
+		};
+		34E15607A758B3F33642AC11 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+							DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+							ENABLE_TESTABILITY = NO;
+							MTL_ENABLE_DEBUG_INFO = NO;
+							ONLY_ACTIVE_ARCH = NO;
+							SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+							SWIFT_COMPILATION_MODE = wholemodule;
+							SWIFT_OPTIMIZATION_LEVEL = "-O";
+							VALIDATE_PRODUCT = NO;
+			
+							CODE_SIGNING_ALLOWED = NO;
+							CODE_SIGNING_REQUIRED = NO;
+							CODE_SIGN_IDENTITY = "";
+							CURRENT_PROJECT_VERSION = 1;
+							ENABLE_USER_SCRIPT_SANDBOXING = NO;
+							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+							MARKETING_VERSION = 1.0;
+							SDKROOT = iphoneos;
+							SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+							SWIFT_VERSION = 5.0;
+							TARGETED_DEVICE_FAMILY = 1;
+			
+							BUNDLE_LOADER = "$(TEST_HOST)";
+							GENERATE_INFOPLIST_FILE = YES;
+							LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+							PRODUCT_BUNDLE_IDENTIFIER = com.local.openalign.tests;
+							PRODUCT_NAME = OpenAlignTests;
+							TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OpenAlign.app/OpenAlign";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+		6D6194B745F9FCF78E19905D /* Build configuration list for PBXProject "OpenAlign" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4172F6E5EBFE002CD5F7DE7 /* Debug */,
+				C9CAF956A7C660E6865F2E2E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8A4C137FDF67CE32F42E0D24 /* Build configuration list for PBXNativeTarget "OpenAlign" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				440E5A6917A92EC34723EB9D /* Debug */,
+				82FD79508EEAC699C8B01C6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B6BE2DA7EACB4131BF9096D /* Build configuration list for PBXNativeTarget "OpenAlignWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6592A898115C013845FE6A7B /* Debug */,
+				B62C777516B88C44D48CD3F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CA25E31FA3A46B2171497E0D /* Build configuration list for PBXNativeTarget "OpenAlignTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A9EAA93E499DF2C43A46B515 /* Debug */,
+				34E15607A758B3F33642AC11 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}
