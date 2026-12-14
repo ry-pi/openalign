@@ -18,14 +18,11 @@ struct SettingsView: View {
     var body: some View {
         let palette = Palette(scheme: colorScheme)
         let copy = model.copy
+        if snapshotExpanded {
+            settingsStack(palette, copy)
+        } else {
         NavigationStack {
-            Group {
-                if snapshotExpanded {
-                    settingsStack(palette, copy)
-                } else {
-                    ScrollView { settingsStack(palette, copy) }
-                }
-            }
+            ScrollView { settingsStack(palette, copy) }
             .navigationDestination(for: String.self) { route in
                 if route == "debug" { DebugView() }
             }
@@ -36,6 +33,7 @@ struct SettingsView: View {
         }
         .sheet(item: $shareItem) { item in
             ShareSheet(url: item.url)
+        }
         }
     }
 

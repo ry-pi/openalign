@@ -74,35 +74,29 @@ final class SnapshotTests: XCTestCase {
 
     private func render<V: View>(_ name: String, height: CGFloat?, model: AppModel, @ViewBuilder content: () -> V) throws {
         let context = AlignContext(now: now, calendar: calendar)
-        let base = content()
-            .environmentObject(model)
-            .environment(\.alignContext, context)
-            .environment(\.colorScheme, .dark)
-            .preferredColorScheme(.dark)
-            .safeAreaPadding(.top, 59)
-            .safeAreaPadding(.bottom, height == nil ? 0 : 34)
-            .frame(width: 393, height: height, alignment: .top)
-            .background(Color.black)
         let measured: CGFloat
         if let height {
             measured = height
         } else {
-            let host = UIHostingController(rootView: base.fixedSize(horizontal: false, vertical: true))
-            measured = min(4000, host.sizeThatFits(in: CGSize(width: 393, height: 8000)).height)
+            let probe = content()
+                .environmentObject(model)
+                .environment(\.alignContext, context)
+                .environment(\.colorScheme, .dark)
+                .frame(width: 393)
+            let host = UIHostingController(rootView: probe)
+            host.view.bounds.size.width = 393
+            measured = min(4000, max(400, host.sizeThatFits(in: CGSize(width: 393, height: 8000)).height))
         }
         let view = content()
             .environmentObject(model)
             .environment(\.alignContext, context)
             .environment(\.colorScheme, .dark)
             .preferredColorScheme(.dark)
-            .safeAreaPadding(.top, 59)
+            .safeAreaPadding(.top, height == nil ? 0 : 59)
             .safeAreaPadding(.bottom, height == nil ? 0 : 34)
-            .frame(width: 393, height: max(measured, 200), alignment: .top)
+            .frame(width: 393, height: measured, alignment: .top)
             .background(Color.black)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 3
-        renderer.isOpaque = true
-        let image = try XCTUnwrap(renderer.uiImage, "ImageRenderer returned nil for \(name)")
+        let image = try XCTUnwrap(renderWindow(view, size: CGSize(width: 393, height: measured)), "render failed for \(name)")
         let data = try XCTUnwrap(image.pngData(), "PNG encode failed for \(name)")
         XCTAssertGreaterThan(data.count, 8_000, "\(name) looks blank")
         XCTAssertEqual(image.size.width, 393, accuracy: 1)
@@ -123,5 +117,31 @@ final class SnapshotTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    private func renderWindow<V: View>(_ view: V, size: CGSize) -> UIImage? {
+        let host = UIHostingController(rootView: view)
+        host.overrideUserInterfaceStyle = .dark
+        host.view.frame = CGRect(origin: .zero, size: size)
+        host.view.bounds = CGRect(origin: .zero, size: size)
+        host.view.backgroundColor = .black
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow(frame: host.view.frame)
+        window.frame = CGRect(origin: .zero, size: size)
+        window.overrideUserInterfaceStyle = .dark
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.setNeedsLayout()
+        host.view.layoutIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let image = renderer.image { _ in
+            host.view.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true)
+        }
+        window.isHidden = true
+        return image
     }
 }

@@ -77,14 +77,10 @@ jobs:
             CODE_SIGN_IDENTITY=""
           mkdir -p build/snapshots
           DEVICE="${{ steps.sim.outputs.id }}"
-          SHARED="$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE/data/Library/Developer/CoreSimulator/Shared/openalign-snapshots"
-          if [ -d "$SHARED" ]; then
-            cp -R "$SHARED/." build/snapshots/
-          fi
-          if [ ! -f build/snapshots/home-wearing.png ]; then
-            CONTAINER="$(xcrun simctl get_app_container "$DEVICE" com.local.openalign data)"
-            cp -R "$CONTAINER/Documents/openalign-snapshots/." build/snapshots/
-          fi
+          FOUND="$(find "$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE" -type d -name openalign-snapshots | head -n 1)"
+          test -n "$FOUND"
+          cp -R "$FOUND/." build/snapshots/
+          echo "Copied snapshots from $FOUND"
           ls -la build/snapshots
           test -f build/snapshots/home-wearing.png
           test -f build/snapshots/home-out.png
