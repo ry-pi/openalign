@@ -156,38 +156,41 @@ enum WearMath {
 }
 
 enum AlignDates {
-    static func formatter(language: String, format: String) -> DateFormatter {
+    static func formatter(language: String, format: String, calendar: Calendar = .current) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: language == "es" ? "es_ES" : "en_US")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = format
         return formatter
     }
 
-    static func home(_ date: Date, language: String) -> String {
-        formatter(language: language, format: "EEEE, MMM d").string(from: date).uppercased()
+    static func home(_ date: Date, language: String, calendar: Calendar = .current) -> String {
+        formatter(language: language, format: "EEEE, MMM d", calendar: calendar).string(from: date).uppercased()
     }
 
-    static func longDay(_ date: Date, language: String) -> String {
-        formatter(language: language, format: "EEEE, MMMM d").string(from: date)
+    static func longDay(_ date: Date, language: String, calendar: Calendar = .current) -> String {
+        formatter(language: language, format: "EEEE, MMMM d", calendar: calendar).string(from: date)
     }
 
-    static func trayDate(_ ms: Int64, language: String) -> String {
-        formatter(language: language, format: "MMMM d, yyyy").string(from: WearMath.date(ms))
+    static func trayDate(_ ms: Int64, language: String, calendar: Calendar = .current) -> String {
+        formatter(language: language, format: "MMMM d, yyyy", calendar: calendar).string(from: WearMath.date(ms))
     }
 
-    static func shortDay(_ ms: Int64, language: String) -> String {
-        formatter(language: language, format: "MMM d").string(from: WearMath.date(ms))
+    static func shortDay(_ ms: Int64, language: String, calendar: Calendar = .current) -> String {
+        formatter(language: language, format: "MMM d", calendar: calendar).string(from: WearMath.date(ms))
     }
 
-    static func narrowWeekday(_ date: Date, language: String) -> String {
-        let formatter = formatter(language: language, format: "EEEEE")
-        return formatter.string(from: date).uppercased()
+    static func narrowWeekday(_ date: Date, language: String, calendar: Calendar = .current) -> String {
+        formatter(language: language, format: "EEEEE", calendar: calendar).string(from: date).uppercased()
     }
 
     /// Clock time. The 24-hour setting forces the pattern so every clock in the app follows it.
-    static func time(_ ms: Int64, use24: Bool) -> String {
+    static func time(_ ms: Int64, use24: Bool, calendar: Calendar = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: use24 ? "en_GB" : "en_US")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = use24 ? "HH:mm" : "h:mm a"
         return formatter.string(from: WearMath.date(ms))
     }

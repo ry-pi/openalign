@@ -55,18 +55,50 @@ jobs:
         run: |
           set -euo pipefail
           xcrun simctl list devices available
-          ID="$(xcrun simctl list devices available | grep -E 'iPhone' | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')"
+          PREFERRED="$(xcrun simctl list devices available | grep -E 'iPhone 15 Pro \(' | grep -v Max | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/' || true)"
+          if [ -n "${PREFERRED}" ]; then
+            ID="$PREFERRED"
+          else
+            ID="$(xcrun simctl list devices available | grep -E 'iPhone' | head -n 1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')"
+          fi
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "Using simulator $ID"
       - name: Unit tests
         run: |
+          set -euo pipefail
+          mkdir -p build
           xcodebuild test \
             -project OpenAlign.xcodeproj \
             -scheme OpenAlign \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.id }}" \
+            -resultBundlePath build/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+          mkdir -p build/snapshots
+          DEVICE="${{ steps.sim.outputs.id }}"
+          SHARED="$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE/data/Library/Developer/CoreSimulator/Shared/openalign-snapshots"
+          if [ -d "$SHARED" ]; then
+            cp -R "$SHARED/." build/snapshots/
+          fi
+          if [ ! -f build/snapshots/home-wearing.png ]; then
+            CONTAINER="$(xcrun simctl get_app_container "$DEVICE" com.local.openalign data)"
+            cp -R "$CONTAINER/Documents/openalign-snapshots/." build/snapshots/
+          fi
+          ls -la build/snapshots
+          test -f build/snapshots/home-wearing.png
+          test -f build/snapshots/home-out.png
+          test -f build/snapshots/history.png
+          test -f build/snapshots/tray.png
+          test -f build/snapshots/settings.png
+          test -f build/snapshots/onboarding.png
+          test -f build/snapshots/day-detail.png
+      - name: Upload screen snapshots
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-snapshots
+          path: build/snapshots/*.png
+          if-no-files-found: error
       - name: Unsigned IPA
         run: bash scripts/build-unsigned-ipa.sh
       - name: Upload IPA

@@ -6,7 +6,7 @@ Nothing leaves the phone. There is no account, no server, and no analytics.
 
 | | |
 | --- | --- |
-| Version | 1.0 (1) |
+| Version | 1.0 (2) |
 | Bundle id | `com.local.openalign` |
 | Widget | `com.local.openalign.widgets` |
 | SideStore source | https://raw.githubusercontent.com/ry-pi/openalign/source/apps.json |
@@ -26,7 +26,7 @@ SideStore 0.7 rewrites those ids to `com.local.openalign.<TEAM>` and `com.local.
 
 Refresh the source when a newer build is published. Each release is `v<version>-<build>` and is inserted at the top of `apps.json`.
 
-The IPA is also on the release page: https://github.com/ry-pi/openalign/releases/tag/v1.0-1
+The IPA is also on the release page: https://github.com/ry-pi/openalign/releases/tag/v1.0-2
 
 ## Action Button
 

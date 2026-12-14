@@ -36,6 +36,7 @@
 		08235CE3769B642CD6F7BC5A /* StatusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA4A91D9CCA94126DF774A42 /* StatusWidget.swift */; };
 		22E1A98148078F45B272ACA0 /* WidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984A680E41488EEFA6D618AA /* WidgetsBundle.swift */; };
 		86A56985BD1CC20F6F6013E5 /* RoundTripTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */; };
+		4222624DE78B1DE2A80A0D1B /* SnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C54FC75DC76C1CF8E00A108 /* SnapshotTests.swift */; };
 		314B8513DCF3998E8E6DFADC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BBBAD688B0AE1F75C1D21977 /* Assets.xcassets */; };
 		626D09263F8AFD41FBAAA23E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E81A504A0ACEA21DA1D66D96 /* PrivacyInfo.xcprivacy */; };
 		48A5E5C8D57FB008C163F672 /* aligntrack-export.json in Resources */ = {isa = PBXBuildFile; fileRef = FF540BA946717F4E6D7BC647 /* aligntrack-export.json */; };
@@ -81,6 +82,7 @@
 		DA4A91D9CCA94126DF774A42 /* StatusWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StatusWidget.swift"; sourceTree = "<group>"; };
 		984A680E41488EEFA6D618AA /* WidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WidgetsBundle.swift"; sourceTree = "<group>"; };
 		533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RoundTripTests.swift"; sourceTree = "<group>"; };
+		5C54FC75DC76C1CF8E00A108 /* SnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SnapshotTests.swift"; sourceTree = "<group>"; };
 		BBBAD688B0AE1F75C1D21977 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 		E81A504A0ACEA21DA1D66D96 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
 		FF540BA946717F4E6D7BC647 /* aligntrack-export.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "aligntrack-export.json"; sourceTree = "<group>"; };
@@ -168,7 +170,8 @@
 			isa = PBXGroup;
 			children = (
 				3B82B6B232667D478C7747ED /* Fixtures */,
-				533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */
+				533559E0B8E6DFE0D975E287 /* RoundTripTests.swift */,
+				5C54FC75DC76C1CF8E00A108 /* SnapshotTests.swift */
 			);
 			path = OpenAlignTests;
 			sourceTree = "<group>";
@@ -342,6 +345,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				86A56985BD1CC20F6F6013E5 /* RoundTripTests.swift in Sources */,
+				4222624DE78B1DE2A80A0D1B /* SnapshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -401,7 +405,7 @@
 							CODE_SIGNING_ALLOWED = NO;
 							CODE_SIGNING_REQUIRED = NO;
 							CODE_SIGN_IDENTITY = "";
-							CURRENT_PROJECT_VERSION = 1;
+							CURRENT_PROJECT_VERSION = 2;
 							ENABLE_USER_SCRIPT_SANDBOXING = NO;
 							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 							MARKETING_VERSION = 1.0;
@@ -435,7 +439,7 @@
 							CODE_SIGNING_ALLOWED = NO;
 							CODE_SIGNING_REQUIRED = NO;
 							CODE_SIGN_IDENTITY = "";
-							CURRENT_PROJECT_VERSION = 1;
+							CURRENT_PROJECT_VERSION = 2;
 							ENABLE_USER_SCRIPT_SANDBOXING = NO;
 							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 							MARKETING_VERSION = 1.0;
@@ -469,7 +473,7 @@
 							CODE_SIGNING_ALLOWED = NO;
 							CODE_SIGNING_REQUIRED = NO;
 							CODE_SIGN_IDENTITY = "";
-							CURRENT_PROJECT_VERSION = 1;
+							CURRENT_PROJECT_VERSION = 2;
 							ENABLE_USER_SCRIPT_SANDBOXING = NO;
 							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 							MARKETING_VERSION = 1.0;
@@ -503,7 +507,7 @@
 							CODE_SIGNING_ALLOWED = NO;
 							CODE_SIGNING_REQUIRED = NO;
 							CODE_SIGN_IDENTITY = "";
-							CURRENT_PROJECT_VERSION = 1;
+							CURRENT_PROJECT_VERSION = 2;
 							ENABLE_USER_SCRIPT_SANDBOXING = NO;
 							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 							MARKETING_VERSION = 1.0;
@@ -537,7 +541,7 @@
 							CODE_SIGNING_ALLOWED = NO;
 							CODE_SIGNING_REQUIRED = NO;
 							CODE_SIGN_IDENTITY = "";
-							CURRENT_PROJECT_VERSION = 1;
+							CURRENT_PROJECT_VERSION = 2;
 							ENABLE_USER_SCRIPT_SANDBOXING = NO;
 							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 							MARKETING_VERSION = 1.0;
@@ -570,7 +574,7 @@
 							CODE_SIGNING_ALLOWED = NO;
 							CODE_SIGNING_REQUIRED = NO;
 							CODE_SIGN_IDENTITY = "";
-							CURRENT_PROJECT_VERSION = 1;
+							CURRENT_PROJECT_VERSION = 2;
 							ENABLE_USER_SCRIPT_SANDBOXING = NO;
 							IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 							MARKETING_VERSION = 1.0;

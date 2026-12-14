@@ -3,23 +3,35 @@ import SwiftUI
 struct TrayView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.alignContext) private var alignContext
     @State private var editing: String?
     @State private var number = ""
     @State private var start = Date()
     @State private var end = Date()
 
     var body: some View {
+        if let frozen = alignContext.now {
+            tray(now: frozen)
+        } else {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                tray(now: context.date)
+            }
+        }
+    }
+
+    private func tray(now: Date) -> some View {
         let palette = Palette(scheme: colorScheme)
         let copy = model.copy
+        let calendar = alignContext.resolvedCalendar()
         let trays = model.document.trays
         let active = trays.last
         let previous = trays.dropLast().reversed()
-        return TimelineView(.periodic(from: .now, by: 60)) { context in
+        return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     PageTitle(title: copy.text(.trayTitle), subtitle: copy.text(.traySubtitle), palette: palette)
                     if let active {
-                        activeCard(active, now: context.date, palette: palette, copy: copy)
+                        activeCard(active, now: now, palette: palette, copy: copy, calendar: calendar)
                     } else {
                         Text(copy.text(.noPrevious))
                             .font(.system(size: 14))
@@ -27,41 +39,44 @@ struct TrayView: View {
                     }
                     if !previous.isEmpty {
                         SectionLabel(text: copy.text(.previousTrays), palette: palette)
+                            .padding(.top, 8)
                         ForEach(Array(previous)) { tray in
-                            previousRow(tray, palette: palette, copy: copy)
+                            previousRow(tray, palette: palette, copy: copy, calendar: calendar)
                         }
                     }
-                    Button {
-                        model.mutate { AlignMutations.nextTray(&$0, now: Date()) }
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 16, weight: .bold))
-                            Text(copy.text(.addNextTray))
-                                .font(.system(size: 17, weight: .semibold))
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .foregroundStyle(palette.takeOutText)
-                        .background(palette.takeOutFill)
-                        .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+                .padding(.horizontal, 24)
+                .padding(.top, 16)
+                .padding(.bottom, 12)
             }
+            Button {
+                model.mutate { AlignMutations.nextTray(&$0, now: alignContext.date()) }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 16, weight: .bold))
+                    Text(copy.text(.addNextTray))
+                        .font(.system(size: 17, weight: .semibold))
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .foregroundStyle(palette.takeOutText)
+                .background(palette.takeOutFill)
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
         }
     }
 
-    private func activeCard(_ tray: AlignerTray, now: Date, palette: Palette, copy: Copy) -> some View {
+    private func activeCard(_ tray: AlignerTray, now: Date, palette: Palette, copy: Copy, calendar: Calendar) -> some View {
         let days = WearMath.daysLeft(tray: tray, now: now)
         let progress = WearMath.trayProgress(tray: tray, now: now)
         let language = model.document.settings.language
-        return Card(palette: palette) {
-            VStack(alignment: .leading, spacing: 16) {
+        return Card(palette: palette, padding: 24) {
+            VStack(alignment: .leading, spacing: 20) {
                 if editing == tray.id {
                     editor(title: copy.text(.editingActive), id: tray.id, palette: palette, copy: copy)
                 } else {
@@ -101,8 +116,8 @@ struct TrayView: View {
                         }
                     }
                     HStack(alignment: .top, spacing: 12) {
-                        dateColumn(copy.text(.started), AlignDates.trayDate(tray.startedAt, language: language), palette)
-                        dateColumn(copy.text(.expectedEnd), AlignDates.trayDate(tray.expectedEnd, language: language), palette)
+                        dateColumn(copy.text(.started), AlignDates.trayDate(tray.startedAt, language: language, calendar: calendar), palette)
+                        dateColumn(copy.text(.expectedEnd), AlignDates.trayDate(tray.expectedEnd, language: language, calendar: calendar), palette)
                     }
                     .padding(.top, 4)
                     .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
@@ -122,7 +137,7 @@ struct TrayView: View {
                                 Capsule().fill(Palette.green).frame(width: geo.size.width * progress)
                             }
                         }
-                        .frame(height: 10)
+                        .frame(height: 12)
                     }
                 }
             }
@@ -150,9 +165,9 @@ struct TrayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func previousRow(_ tray: AlignerTray, palette: Palette, copy: Copy) -> some View {
+    private func previousRow(_ tray: AlignerTray, palette: Palette, copy: Copy, calendar: Calendar) -> some View {
         let language = model.document.settings.language
-        return Card(palette: palette) {
+        return Card(palette: palette, padding: 14, radius: 12) {
             VStack(alignment: .leading, spacing: 8) {
                 if editing == tray.id {
                     editor(title: copy.text(.edit), id: tray.id, palette: palette, copy: copy)
@@ -162,7 +177,7 @@ struct TrayView: View {
                             .font(.system(size: 16, weight: .bold))
                             .foregroundStyle(palette.text)
                         Spacer()
-                        Text("\(AlignDates.shortDay(tray.startedAt, language: language)) – \(AlignDates.shortDay(tray.expectedEnd, language: language))")
+                        Text("\(AlignDates.shortDay(tray.startedAt, language: language, calendar: calendar)) – \(AlignDates.shortDay(tray.expectedEnd, language: language, calendar: calendar))")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(palette.muted)
                         Button { beginEdit(tray) } label: {
@@ -209,7 +224,7 @@ struct TrayView: View {
     }
 
     private func save(_ id: String) {
-        let calendar = Calendar.current
+        let calendar = alignContext.resolvedCalendar()
         let value = Int(number) ?? 1
         let started = WearMath.milliseconds(calendar.startOfDay(for: start))
         let expected = WearMath.milliseconds(calendar.startOfDay(for: end))

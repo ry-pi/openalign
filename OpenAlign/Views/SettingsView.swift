@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.snapshotExpanded) private var snapshotExpanded
     @State private var importing = false
     @State private var shareItem: ExportFile?
     @State private var banner: String?
@@ -18,18 +19,12 @@ struct SettingsView: View {
         let palette = Palette(scheme: colorScheme)
         let copy = model.copy
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    PageTitle(title: copy.text(.settingsTitle), subtitle: copy.text(.settingsSubtitle), palette: palette)
-                    goalCard(palette, copy)
-                    preferencesCard(palette, copy)
-                    dataCard(palette, copy)
-                    dangerCard(palette, copy)
-                    debugCard(palette, copy)
+            Group {
+                if snapshotExpanded {
+                    settingsStack(palette, copy)
+                } else {
+                    ScrollView { settingsStack(palette, copy) }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
             }
             .navigationDestination(for: String.self) { route in
                 if route == "debug" { DebugView() }
@@ -44,14 +39,29 @@ struct SettingsView: View {
         }
     }
 
+    private func settingsStack(_ palette: Palette, _ copy: Copy) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            PageTitle(title: copy.text(.settingsTitle), subtitle: copy.text(.settingsSubtitle), palette: palette)
+            goalCard(palette, copy)
+            preferencesCard(palette, copy)
+            dataCard(palette, copy)
+            reminderCard(palette, copy)
+            dangerCard(palette, copy)
+            debugCard(palette, copy)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 16)
+        .padding(.bottom, 16)
+    }
+
     private func goalCard(_ palette: Palette, _ copy: Copy) -> some View {
         Card(palette: palette) {
             VStack(alignment: .leading, spacing: 16) {
                 SectionLabel(text: copy.text(.goalTracking), palette: palette)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(copy.text(.dailyGoal))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(palette.secondary)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.fieldLabel)
                     menu(label: goalLabel(model.document.settings.dailyGoalMinutes, copy), palette: palette) {
                         ForEach(goalOptions, id: \.self) { minutes in
                             Button(goalLabel(minutes, copy)) {
@@ -63,23 +73,29 @@ struct SettingsView: View {
                 toggleRow(copy.text(.clock), isOn: model.document.settings.use24HourClock, palette: palette) { value in
                     model.mutate { $0.settings.use24HourClock = value }
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(copy.text(.reminder))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(palette.secondary)
-                    menu(label: reminderLabel(model.document.settings.reminderMinutes, copy), palette: palette) {
-                        ForEach(reminderOptions, id: \.self) { minutes in
-                            Button(reminderLabel(minutes, copy)) {
-                                model.mutate { $0.settings.reminderMinutes = minutes }
-                                if minutes > 0 { ReminderSync.requestPermission() }
-                            }
+            }
+        }
+    }
+
+    private func reminderCard(_ palette: Palette, _ copy: Copy) -> some View {
+        Card(palette: palette) {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionLabel(text: copy.text(.notifications), palette: palette)
+                Text(copy.text(.reminder))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(palette.fieldLabel)
+                menu(label: reminderLabel(model.document.settings.reminderMinutes, copy), palette: palette) {
+                    ForEach(reminderOptions, id: \.self) { minutes in
+                        Button(reminderLabel(minutes, copy)) {
+                            model.mutate { $0.settings.reminderMinutes = minutes }
+                            if minutes > 0 { ReminderSync.requestPermission() }
                         }
                     }
-                    if model.document.settings.reminderMinutes > 0 {
-                        Text(copy.format(.reminderSuffix, ["m": String(model.document.settings.reminderMinutes)]))
-                            .font(.system(size: 12))
-                            .foregroundStyle(palette.muted)
-                    }
+                }
+                if model.document.settings.reminderMinutes > 0 {
+                    Text(copy.format(.reminderSuffix, ["m": String(model.document.settings.reminderMinutes)]))
+                        .font(.system(size: 12))
+                        .foregroundStyle(palette.muted)
                 }
             }
         }
@@ -91,8 +107,8 @@ struct SettingsView: View {
                 SectionLabel(text: copy.text(.preferences), palette: palette)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(copy.text(.language))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(palette.secondary)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.fieldLabel)
                     menu(label: languageLabel(model.document.settings.language), palette: palette) {
                         ForEach(languageOptions, id: \.self) { code in
                             Button(languageLabel(code)) {
@@ -103,8 +119,8 @@ struct SettingsView: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(copy.text(.appearance))
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(palette.secondary)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.fieldLabel)
                     HStack(spacing: 4) {
                         appearanceButton("light", copy.text(.light), palette)
                         appearanceButton("dark", copy.text(.dark), palette)
@@ -122,10 +138,10 @@ struct SettingsView: View {
         Card(palette: palette) {
             VStack(alignment: .leading, spacing: 12) {
                 SectionLabel(text: copy.text(.data), palette: palette)
-                outlineButton(copy.text(.exportData), systemImage: "square.and.arrow.up", palette: palette) {
+                outlineButton(copy.text(.exportData), systemImage: "arrow.down.to.line", palette: palette) {
                     shareItem = ExportFile(url: exportFile())
                 }
-                outlineButton(copy.text(.importData), systemImage: "square.and.arrow.down", palette: palette) {
+                outlineButton(copy.text(.importData), systemImage: "arrow.up.to.line", palette: palette) {
                     importing = true
                 }
                 if let banner {
@@ -153,9 +169,7 @@ struct SettingsView: View {
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line))
                     Button(copy.text(.resetBtn)) {
                         let fresh = AlignDocument.fresh()
-                        model.mutate { document in
-                            document = fresh
-                        }
+                        model.replaceAll(fresh)
                         confirmingReset = false
                     }
                     .frame(maxWidth: .infinity)
@@ -214,26 +228,27 @@ struct SettingsView: View {
         .foregroundStyle(selected ? palette.text : palette.muted)
         .background(selected ? palette.card : Color.clear)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .shadow(color: selected ? .black.opacity(0.25) : .clear, radius: 1, y: 1)
         .buttonStyle(.plain)
     }
 
     private func toggleRow(_ title: String, isOn: Bool, palette: Palette, set: @escaping (Bool) -> Void) -> some View {
         Toggle(isOn: Binding(get: { isOn }, set: set)) {
             Text(title)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(palette.secondary)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(palette.fieldLabel)
         }
         .tint(Palette.green)
     }
 
     private func outlineButton(_ title: String, systemImage: String, palette: Palette, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(palette.secondary)
+                Label(title, systemImage: systemImage)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(palette.fieldLabel)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(palette.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -322,9 +337,7 @@ struct SettingsView: View {
             defer { if access { url.stopAccessingSecurityScopedResource() } }
             let data = try Data(contentsOf: url)
             let imported = try AlignDocument.parse(data)
-            model.mutate { document in
-                document = imported
-            }
+            model.replaceAll(imported)
             banner = model.copy.text(.importSuccess)
             bannerOK = true
         } catch {

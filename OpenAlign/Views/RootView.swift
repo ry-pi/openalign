@@ -12,12 +12,12 @@ enum AppTab: String, CaseIterable {
         }
     }
 
-    var symbol: String {
+    func symbol(selected: Bool) -> String {
         switch self {
-        case .home: "house.fill"
+        case .home: selected ? "house.fill" : "house"
         case .history: "clock.arrow.circlepath"
-        case .tray: "square.stack.3d.up.fill"
-        case .settings: "gearshape.fill"
+        case .tray: selected ? "square.stack.3d.up.fill" : "square.stack.3d.up"
+        case .settings: selected ? "gearshape.fill" : "gearshape"
         }
     }
 }
@@ -26,7 +26,13 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
-    @State private var tab: AppTab = .home
+    @State private var tab: AppTab
+    var historyDay: Date?
+
+    init(tab: AppTab = .home, historyDay: Date? = nil) {
+        _tab = State(initialValue: tab)
+        self.historyDay = historyDay
+    }
 
     var body: some View {
         let palette = Palette(scheme: colorScheme)
@@ -48,6 +54,7 @@ struct RootView: View {
             }
         }
         .background(palette.background.ignoresSafeArea())
+        .environment(\.alignContext, AlignContext(now: model.snapshotNow, calendar: model.snapshotCalendar))
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.reloadFromDisk()
@@ -59,7 +66,7 @@ struct RootView: View {
     private var tabContent: some View {
         switch tab {
         case .home: HomeView()
-        case .history: HistoryView()
+        case .history: HistoryView(initialDay: historyDay)
         case .tray: TrayView()
         case .settings: SettingsView()
         }
@@ -68,46 +75,64 @@ struct RootView: View {
     private func tabBar(_ palette: Palette) -> some View {
         HStack {
             ForEach(AppTab.allCases, id: \.self) { item in
+                let selected = tab == item
                 Button {
                     tab = item
                 } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: item.symbol)
-                            .font(.system(size: 18, weight: .regular))
+                        Image(systemName: item.symbol(selected: selected))
+                            .font(.system(size: 20, weight: .regular))
                         Text(item.title(model.copy))
                             .font(.system(size: 10, weight: .medium))
                     }
                     .frame(maxWidth: .infinity)
-                    .foregroundStyle(tab == item ? Palette.green : palette.muted)
+                    .foregroundStyle(selected ? Palette.green : palette.muted)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.top, 8)
-        .padding(.bottom, 2)
+        .frame(height: 64)
         .background(palette.background)
         .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
     }
 
     private func undoBar(_ palette: Palette) -> some View {
-        HStack {
-            Text(model.copy.text(.actionRecorded))
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(palette.text)
-            Spacer()
-            Button(model.copy.text(.undo)) {
-                model.undo()
+        TimelineView(.periodic(from: .now, by: 0.1)) { context in
+            let elapsed = context.date.timeIntervalSince(model.undoStarted ?? context.date)
+            let fraction = max(0, 1 - elapsed / 10)
+            VStack(spacing: 0) {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Action recorded")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(palette.text)
+                        Text("Revert using the undo button")
+                            .font(.system(size: 12))
+                            .foregroundStyle(palette.muted)
+                    }
+                    Spacer(minLength: 8)
+                    Button("Undo") { model.undo() }
+                        .font(.system(size: 12, weight: .semibold))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(palette.takeOutFill)
+                        .foregroundStyle(palette.takeOutText)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .padding(16)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(palette.line)
+                        Rectangle()
+                            .fill(Palette.green)
+                            .frame(width: geo.size.width * fraction)
+                    }
+                }
+                .frame(height: 4)
             }
-            .font(.system(size: 13, weight: .semibold))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(palette.takeOutFill)
-            .foregroundStyle(palette.takeOutText)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(palette.dark ? Palette.zinc950 : palette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(palette.line, lineWidth: 1))
         }
-        .padding(14)
-        .background(palette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(palette.line, lineWidth: 1))
     }
 }

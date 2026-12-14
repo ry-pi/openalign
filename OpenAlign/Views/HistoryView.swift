@@ -3,7 +3,14 @@ import SwiftUI
 struct HistoryView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.alignContext) private var alignContext
     @State private var selected: Date?
+
+    init(initialDay: Date? = nil) {
+        _selected = State(initialValue: initialDay)
+    }
+
+    private var calendar: Calendar { alignContext.resolvedCalendar() }
 
     var body: some View {
         if let selected {
@@ -14,27 +21,37 @@ struct HistoryView: View {
     }
 
     private var history: some View {
+        Group {
+            if let frozen = alignContext.now {
+                historyList(now: frozen)
+            } else {
+                TimelineView(.periodic(from: .now, by: 30)) { context in
+                    historyList(now: context.date)
+                }
+            }
+        }
+    }
+
+    private func historyList(now: Date) -> some View {
         let palette = Palette(scheme: colorScheme)
         let copy = model.copy
-        return TimelineView(.periodic(from: .now, by: 30)) { context in
-            let now = context.date
-            let days = WearMath.chartDays(now: now)
-            let wears = days.map { WearMath.worn(sessions: model.document.sessions, day: $0, now: now) }
-            let average = wears.reduce(0, +) / 7
-            let safe = WearMath.isSafe(worn: average)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    PageTitle(title: copy.text(.historyTitle), subtitle: copy.text(.historySubtitle), palette: palette)
-                    averageCard(average: average, safe: safe, days: days, wears: wears, now: now, palette: palette, copy: copy)
-                    SectionLabel(text: copy.text(.logs), palette: palette)
-                    ForEach(WearMath.logDays(now: now), id: \.timeIntervalSince1970) { day in
-                        logRow(day: day, now: now, palette: palette, copy: copy)
-                    }
+        let days = WearMath.chartDays(now: now, calendar: calendar)
+        let wears = days.map { WearMath.worn(sessions: model.document.sessions, day: $0, now: now, calendar: calendar) }
+        let average = wears.reduce(0, +) / 7
+        let safe = WearMath.isSafe(worn: average)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                PageTitle(title: copy.text(.historyTitle), subtitle: copy.text(.historySubtitle), palette: palette)
+                averageCard(average: average, safe: safe, days: days, wears: wears, now: now, palette: palette, copy: copy)
+                SectionLabel(text: copy.text(.logs), palette: palette)
+                    .padding(.top, 4)
+                ForEach(WearMath.logDays(now: now, calendar: calendar), id: \.timeIntervalSince1970) { day in
+                    logRow(day: day, now: now, palette: palette, copy: copy)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
             }
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+            .padding(.bottom, 16)
         }
     }
 
@@ -53,7 +70,7 @@ struct HistoryView: View {
                         .foregroundStyle(palette.muted)
                         .textCase(.uppercase)
                         Text(WearMath.shortDuration(average))
-                            .font(.system(size: 32, weight: .heavy))
+                            .font(.system(size: 30, weight: .heavy))
                             .foregroundStyle(palette.text)
                     }
                     Spacer()
@@ -64,10 +81,10 @@ struct HistoryView: View {
                             .textCase(.uppercase)
                             .foregroundStyle(palette.muted)
                         HStack(spacing: 4) {
-                            Image(systemName: safe ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                            Image(systemName: safe ? "checkmark.circle" : "exclamationmark.circle")
                             Text(copy.text(safe ? .safe : .lowWear))
                         }
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(safe ? Palette.green : Palette.orange)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -76,8 +93,8 @@ struct HistoryView: View {
                     }
                 }
                 Text(copy.text(safe ? .reportSafe : .reportLow))
-                    .font(.system(size: 13))
-                    .foregroundStyle(palette.muted)
+                    .font(.system(size: 12))
+                    .foregroundStyle(palette.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
                     .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
@@ -87,37 +104,34 @@ struct HistoryView: View {
     }
 
     private func chart(days: [Date], wears: [Int64], palette: Palette, copy: Copy) -> some View {
-        let goal = Double(model.document.settings.dailyGoalMinutes) / 1440
-        return VStack(spacing: 6) {
-            GeometryReader { geo in
-                let plot = geo.size.height
-                ZStack(alignment: .bottom) {
-                    HStack(alignment: .bottom, spacing: 0) {
-                        ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                            let worn = wears[index]
-                            Button {
-                                selected = day
-                            } label: {
-                                VStack {
-                                    Spacer(minLength: 0)
-                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                        .fill(barColor(worn))
-                                        .frame(width: 18, height: max(4, plot * WearMath.barHeight(worn: worn) / 100))
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        let goal = CGFloat(model.document.settings.dailyGoalMinutes) / 1440
+        let plot: CGFloat = 128
+        return VStack(spacing: 10) {
+            ZStack(alignment: .bottom) {
+                HStack(alignment: .bottom, spacing: 0) {
+                    ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                        let worn = wears[index]
+                        Button {
+                            selected = day
+                        } label: {
+                            VStack(spacing: 0) {
+                                Spacer(minLength: 0)
+                                UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(topLeading: 6, bottomLeading: 0, bottomTrailing: 0, topTrailing: 6))
+                                    .fill(barColor(worn, palette: palette))
+                                    .frame(width: 20, height: max(4, plot * WearMath.barHeight(worn: worn) / 100))
                             }
-                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
+                        .buttonStyle(.plain)
                     }
-                    dashedLine(at: 1 - (20.0 / 24.0), plot: plot, color: Color.red.opacity(0.7), label: copy.text(.minSafe).uppercased(), leading: false, palette: palette)
-                    dashedLine(at: 1 - goal, plot: plot, color: palette.muted, label: copy.text(.goal).uppercased(), leading: true, palette: palette)
                 }
+                chartLines(plot: plot, goalFromBottom: goal, palette: palette, copy: copy)
             }
-            .frame(height: 128)
+            .frame(height: plot)
             HStack(spacing: 0) {
                 ForEach(days, id: \.timeIntervalSince1970) { day in
-                    Text(AlignDates.narrowWeekday(day, language: model.document.settings.language))
-                        .font(.system(size: 11, weight: .bold))
+                    Text(AlignDates.narrowWeekday(day, language: model.document.settings.language, calendar: calendar))
+                        .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(palette.muted)
                         .frame(maxWidth: .infinity)
                 }
@@ -125,40 +139,55 @@ struct HistoryView: View {
         }
     }
 
-    private func dashedLine(at fractionFromTop: Double, plot: CGFloat, color: Color, label: String, leading: Bool, palette: Palette) -> some View {
-        GeometryReader { geo in
-            let y = min(max(0, fractionFromTop), 1) * geo.size.height
-            ZStack(alignment: .topLeading) {
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: y))
-                    path.addLine(to: CGPoint(x: geo.size.width, y: y))
-                }
-                .stroke(color, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                Text(label)
-                    .font(.system(size: 8, weight: .bold))
-                    .foregroundStyle(color)
-                    .padding(.horizontal, 3)
-                    .background(palette.card)
-                    .position(x: leading ? 28 : geo.size.width - 52, y: max(8, y))
+    private func chartLines(plot: CGFloat, goalFromBottom: CGFloat, palette: Palette, copy: Copy) -> some View {
+        let safeY = plot * (1 - 20 / 24)
+        let goalY = plot * (1 - min(1, max(0, goalFromBottom)))
+        return GeometryReader { geo in
+            let width = geo.size.width
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: safeY))
+                path.addLine(to: CGPoint(x: width, y: safeY))
             }
+            .stroke(Color.red.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: goalY))
+                path.addLine(to: CGPoint(x: width, y: goalY))
+            }
+            .stroke(palette.muted.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [1.5, 3]))
+            Text(copy.text(.goal).uppercased())
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(palette.muted)
+                .padding(.horizontal, 3)
+                .background(palette.card)
+                .position(x: 22, y: goalY)
+            Text(copy.text(.minSafe).uppercased())
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(Color.red.opacity(0.75))
+                .padding(.horizontal, 3)
+                .background(palette.card)
+                .position(x: width - 48, y: safeY)
         }
         .allowsHitTesting(false)
     }
 
-    private func barColor(_ worn: Int64) -> Color {
-        if worn <= 0 { return Color(white: 0.25) }
+    private func barColor(_ worn: Int64, palette: Palette) -> Color {
+        if worn <= 0 { return palette.track }
         return WearMath.isSafe(worn: worn) ? Palette.green : Palette.orange
     }
 
+    private func dayTitle(_ day: Date, now: Date, copy: Copy) -> String {
+        let start = calendar.startOfDay(for: now)
+        if calendar.isDate(day, inSameDayAs: start) { return copy.text(.today) }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: start), calendar.isDate(day, inSameDayAs: yesterday) {
+            return copy.text(.yesterday)
+        }
+        return AlignDates.longDay(day, language: model.document.settings.language, calendar: calendar)
+    }
+
     private func logRow(day: Date, now: Date, palette: Palette, copy: Copy) -> some View {
-        let worn = WearMath.worn(sessions: model.document.sessions, day: day, now: now)
+        let worn = WearMath.worn(sessions: model.document.sessions, day: day, now: now, calendar: calendar)
         let percent = WearMath.percent(worn: worn, goalMinutes: model.document.settings.dailyGoalMinutes)
-        let calendar = Calendar.current
-        let title: String = {
-            if calendar.isDateInToday(day) { return copy.text(.today) }
-            if calendar.isDateInYesterday(day) { return copy.text(.yesterday) }
-            return AlignDates.longDay(day, language: model.document.settings.language)
-        }()
+        let title = dayTitle(day, now: now, copy: copy)
         let pill = percent >= 100 ? Palette.green : (percent >= 80 ? Palette.blue : Palette.orange)
         return Button {
             selected = day
@@ -166,16 +195,16 @@ struct HistoryView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(palette.text)
                     Text(worn > 0 ? "\(WearMath.shortDuration(worn)) \(copy.text(.worn))" : copy.text(.noTransitions))
-                        .font(.system(size: 13))
+                        .font(.system(size: 12))
                         .foregroundStyle(palette.muted)
                 }
                 Spacer()
                 if worn > 0 {
                     Text("\(percent)%")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(pill)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -186,10 +215,10 @@ struct HistoryView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(palette.muted)
             }
-            .padding(14)
+            .padding(16)
             .background(palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(palette.line, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(palette.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -198,6 +227,7 @@ struct HistoryView: View {
 struct DayDetailView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.alignContext) private var alignContext
     var day: Date
     var onBack: () -> Void
     @State private var adding = false
@@ -209,15 +239,18 @@ struct DayDetailView: View {
     var body: some View {
         let palette = Palette(scheme: colorScheme)
         let copy = model.copy
-        let now = Date()
-        let worn = WearMath.worn(sessions: model.document.sessions, day: day, now: now)
+        let now = alignContext.date()
+        let calendar = alignContext.resolvedCalendar()
+        let worn = WearMath.worn(sessions: model.document.sessions, day: day, now: now, calendar: calendar)
         let percent = WearMath.percent(worn: worn, goalMinutes: model.document.settings.dailyGoalMinutes)
-        let sessions = WearMath.sessions(on: day, in: model.document.sessions)
-        let calendar = Calendar.current
+        let sessions = WearMath.sessions(on: day, in: model.document.sessions, calendar: calendar)
+        let start = calendar.startOfDay(for: now)
         let title: String = {
-            if calendar.isDateInToday(day) { return copy.text(.today) }
-            if calendar.isDateInYesterday(day) { return copy.text(.yesterday) }
-            return AlignDates.longDay(day, language: model.document.settings.language)
+            if calendar.isDate(day, inSameDayAs: start) { return copy.text(.today) }
+            if let yesterday = calendar.date(byAdding: .day, value: -1, to: start), calendar.isDate(day, inSameDayAs: yesterday) {
+                return copy.text(.yesterday)
+            }
+            return AlignDates.longDay(day, language: model.document.settings.language, calendar: calendar)
         }()
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -274,8 +307,8 @@ struct DayDetailView: View {
                     Spacer()
                     if !adding {
                         Button {
-                            addStart = Date()
-                            addEnd = Date().addingTimeInterval(3600)
+                            addStart = alignContext.date()
+                            addEnd = alignContext.date().addingTimeInterval(3600)
                             addOpen = false
                             adding = true
                         } label: {
@@ -301,8 +334,8 @@ struct DayDetailView: View {
                     sessionCard(session, palette: palette, copy: copy)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
             .padding(.bottom, 16)
         }
     }
@@ -335,7 +368,7 @@ struct DayDetailView: View {
 
     private func sessionCard(_ session: WearSession, palette: Palette, copy: Copy) -> some View {
         let use24 = model.document.settings.use24HourClock
-        let duration = (session.end ?? WearMath.milliseconds(Date())) - session.start
+        let duration = (session.end ?? WearMath.milliseconds(alignContext.date())) - session.start
         return Card(palette: palette) {
             VStack(alignment: .leading, spacing: 8) {
                 if editing == session.id {
@@ -379,7 +412,7 @@ struct DayDetailView: View {
                         }
                         .buttonStyle(.plain)
                         Button {
-                            model.mutate { AlignMutations.deleteSession(&$0, id: session.id, now: Date()) }
+                            model.mutate { AlignMutations.deleteSession(&$0, id: session.id, now: alignContext.date()) }
                         } label: {
                             Image(systemName: "trash")
                                 .foregroundStyle(palette.muted)
@@ -393,9 +426,10 @@ struct DayDetailView: View {
     }
 
     private func sessionTime(_ ms: Int64, use24: Bool) -> String {
-        let clock = AlignDates.time(ms, use24: use24)
-        if AlignDates.sameDay(ms, as: day) { return clock }
-        return "\(AlignDates.shortDay(ms, language: model.document.settings.language)) \(clock)"
+        let calendar = alignContext.resolvedCalendar()
+        let clock = AlignDates.time(ms, use24: use24, calendar: calendar)
+        if AlignDates.sameDay(ms, as: day, calendar: calendar) { return clock }
+        return "\(AlignDates.shortDay(ms, language: model.document.settings.language, calendar: calendar)) \(clock)"
     }
 
     private func timeField(_ title: String, selection: Binding<Date>, palette: Palette) -> some View {
@@ -411,7 +445,7 @@ struct DayDetailView: View {
     }
 
     private func saveNew() {
-        let calendar = Calendar.current
+        let calendar = alignContext.resolvedCalendar()
         let start = apply(time: addStart, on: day, calendar: calendar)
         var end: Int64? = addOpen ? nil : apply(time: addEnd, on: day, calendar: calendar)
         if let closed = end, closed <= start {
@@ -434,6 +468,7 @@ struct DayDetailView: View {
 struct SessionEditor: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.alignContext) private var alignContext
     var session: WearSession
     var day: Date
     var onDone: () -> Void
@@ -477,7 +512,7 @@ struct SessionEditor: View {
     }
 
     private func save() {
-        let calendar = Calendar.current
+        let calendar = alignContext.resolvedCalendar()
         let startMS = apply(start, onto: session.start, calendar: calendar)
         var endMS: Int64? = nil
         if !open {

@@ -4,8 +4,18 @@ import SwiftUI
 final class AppModel: ObservableObject {
     @Published var document: AlignDocument
     @Published var undoDocument: AlignDocument?
+    @Published var undoStarted: Date?
+    var snapshotNow: Date?
+    var snapshotCalendar: Calendar?
     private var undoTask: Task<Void, Never>?
     private var changeToken: NSObjectProtocol?
+
+    /// In-memory model for screen snapshots. Does not read or write storage.
+    init(previewDocument: AlignDocument, now: Date, calendar: Calendar) {
+        document = previewDocument
+        snapshotNow = now
+        snapshotCalendar = calendar
+    }
 
     init() {
         document = WearStore.load()
@@ -37,6 +47,7 @@ final class AppModel: ObservableObject {
     }
 
     func reloadFromDisk() {
+        guard snapshotNow == nil else { return }
         let loaded = WearStore.load()
         if loaded != document {
             document = loaded
@@ -49,22 +60,38 @@ final class AppModel: ObservableObject {
         body(&next)
         guard next != previous else { return }
         undoDocument = previous
+        undoStarted = Date()
         document = next
-        WearStore.save(next)
+        if snapshotNow == nil { WearStore.save(next) }
+        scheduleUndoClear()
+    }
+
+    /// Import and reset replace the file and clear undo, matching AlignTrack.
+    func replaceAll(_ document: AlignDocument) {
         undoTask?.cancel()
-        undoTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 10_000_000_000)
-            guard !Task.isCancelled else { return }
-            self?.undoDocument = nil
-        }
+        undoDocument = nil
+        undoStarted = nil
+        self.document = document
+        if snapshotNow == nil { WearStore.save(document) }
     }
 
     func undo() {
         guard let previous = undoDocument else { return }
         undoDocument = nil
+        undoStarted = nil
         undoTask?.cancel()
         document = previous
-        WearStore.save(previous)
+        if snapshotNow == nil { WearStore.save(previous) }
+    }
+
+    private func scheduleUndoClear() {
+        undoTask?.cancel()
+        undoTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 10_000_000_000)
+            guard !Task.isCancelled else { return }
+            self?.undoDocument = nil
+            self?.undoStarted = nil
+        }
     }
 
     deinit {

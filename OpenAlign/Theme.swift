@@ -1,44 +1,86 @@
 import SwiftUI
 
+/// Frozen clock for snapshots. Nil means the live clock and the device calendar.
+struct AlignContext: Equatable {
+    var now: Date?
+    var calendar: Calendar?
+
+    func date(_ live: Date = Date()) -> Date { now ?? live }
+
+    func resolvedCalendar() -> Calendar { calendar ?? .current }
+}
+
+private struct AlignContextKey: EnvironmentKey {
+    static let defaultValue = AlignContext()
+}
+
+private struct SnapshotExpandedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var alignContext: AlignContext {
+        get { self[AlignContextKey.self] }
+        set { self[AlignContextKey.self] = newValue }
+    }
+
+    var snapshotExpanded: Bool {
+        get { self[SnapshotExpandedKey.self] }
+        set { self[SnapshotExpandedKey.self] = newValue }
+    }
+}
+
 struct Palette {
     var scheme: ColorScheme
 
     var dark: Bool { scheme == .dark }
+    /// OLED black in dark mode. Cards stay zinc-900, matching AlignTrack.
     var background: Color { dark ? .black : Color(red: 244 / 255, green: 244 / 255, blue: 246 / 255) }
-    var card: Color { dark ? Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255) : .white }
-    var field: Color { dark ? Color.white.opacity(0.06) : Color.black.opacity(0.04) }
-    var segment: Color { dark ? Color(white: 0.07) : Color(red: 0.93, green: 0.93, blue: 0.94) }
-    var text: Color { dark ? Color(red: 0.96, green: 0.96, blue: 0.97) : Color(red: 0.09, green: 0.09, blue: 0.11) }
-    var secondary: Color { dark ? Color(white: 0.70) : Color(white: 0.32) }
-    var muted: Color { dark ? Color(white: 0.48) : Color(white: 0.55) }
-    var line: Color { dark ? Color.white.opacity(0.08) : Color.black.opacity(0.06) }
-    var track: Color { dark ? Color(white: 0.18) : Color(white: 0.90) }
-    var pillText: Color { dark ? .black : .white }
-    var takeOutFill: Color { dark ? Color(red: 0.96, green: 0.96, blue: 0.97) : Color(red: 0.09, green: 0.09, blue: 0.11) }
+    var card: Color { dark ? Self.zinc900 : .white }
+    var field: Color { dark ? .black.opacity(0.35) : Color.black.opacity(0.03) }
+    var segment: Color { dark ? Self.zinc950 : Color(red: 0.93, green: 0.93, blue: 0.94) }
+    var text: Color { dark ? Self.zinc100 : Color(red: 0.09, green: 0.09, blue: 0.11) }
+    var secondary: Color { dark ? Self.zinc400 : Color(white: 0.32) }
+    var fieldLabel: Color { dark ? Self.zinc300 : Color(red: 63 / 255, green: 63 / 255, blue: 70 / 255) }
+    var muted: Color { dark ? Self.zinc500 : Color(white: 0.55) }
+    var line: Color { dark ? Self.zinc800.opacity(0.8) : Color.black.opacity(0.08) }
+    var track: Color { dark ? Self.zinc800 : Color(white: 0.90) }
+    var takeOutFill: Color { dark ? Self.zinc100 : Color(red: 0.09, green: 0.09, blue: 0.11) }
     var takeOutText: Color { dark ? Color(red: 0.05, green: 0.05, blue: 0.06) : .white }
 
     static let green = Color(red: 16 / 255, green: 185 / 255, blue: 129 / 255)
     static let orange = Color(red: 249 / 255, green: 115 / 255, blue: 22 / 255)
     static let blue = Color(red: 59 / 255, green: 130 / 255, blue: 246 / 255)
+    static let zinc100 = Color(red: 244 / 255, green: 244 / 255, blue: 245 / 255)
+    static let zinc300 = Color(red: 212 / 255, green: 212 / 255, blue: 216 / 255)
+    static let zinc400 = Color(red: 161 / 255, green: 161 / 255, blue: 170 / 255)
+    static let zinc500 = Color(red: 113 / 255, green: 113 / 255, blue: 122 / 255)
+    static let zinc800 = Color(red: 39 / 255, green: 39 / 255, blue: 42 / 255)
+    static let zinc900 = Color(red: 24 / 255, green: 24 / 255, blue: 27 / 255)
+    static let zinc950 = Color(red: 9 / 255, green: 9 / 255, blue: 11 / 255)
 }
 
 struct Card<Content: View>: View {
     var palette: Palette
+    var padding: CGFloat
+    var radius: CGFloat
     var content: Content
 
-    init(palette: Palette, @ViewBuilder content: () -> Content) {
+    init(palette: Palette, padding: CGFloat = 20, radius: CGFloat = 16, @ViewBuilder content: () -> Content) {
         self.palette = palette
+        self.padding = padding
+        self.radius = radius
         self.content = content()
     }
 
     var body: some View {
         content
-            .padding(16)
+            .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .stroke(palette.line, lineWidth: 1)
             )
     }
@@ -50,8 +92,8 @@ struct SectionLabel: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold))
-            .tracking(0.8)
+            .font(.system(size: 12, weight: .bold))
+            .tracking(0.6)
             .textCase(.uppercase)
             .foregroundStyle(palette.muted)
     }
@@ -66,10 +108,11 @@ struct PageTitle: View {
     var body: some View {
         VStack(alignment: centered ? .center : .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: 28, weight: .bold))
+                .font(.system(size: 24, weight: .bold))
+                .tracking(-0.4)
                 .foregroundStyle(palette.text)
             Text(subtitle)
-                .font(.system(size: 15))
+                .font(.system(size: 14))
                 .foregroundStyle(palette.secondary)
                 .multilineTextAlignment(centered ? .center : .leading)
         }
