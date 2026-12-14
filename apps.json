@@ -1,0 +1,64 @@
+{
+  "name": "OpenAlign",
+  "subtitle": "SideStore source for the unsigned build",
+  "description": "Unsigned OpenAlign builds. The IPA is the GitHub Release asset. Add as a SideStore source: https://raw.githubusercontent.com/ry-pi/openalign/source/apps.json",
+  "website": "https://github.com/ry-pi/openalign",
+  "tintColor": "10B981",
+  "featuredApps": [
+    "com.local.openalign"
+  ],
+  "apps": [
+    {
+      "name": "OpenAlign",
+      "bundleIdentifier": "com.local.openalign",
+      "developerName": "OpenAlign",
+      "subtitle": "Aligner wear-time tracker",
+      "localizedDescription": "A local aligner wear-time tracker. No account and no network. Home, history, tray, and settings follow AlignTrack, including its backup file. An Action Button control toggles wearing without opening the app.",
+      "iconURL": "https://raw.githubusercontent.com/ry-pi/openalign/source/icon-1024.png",
+      "tintColor": "10B981",
+      "category": "lifestyle",
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "3",
+          "date": "2026-12-14T07:00:00Z",
+          "localizedDescription": "Closer AlignTrack layout: one-line subtitles and tray dates, outline tab icons, a larger timer with a tighter ring glow, and chart labels that sit clear of the bars.",
+          "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.0-3/OpenAlign-unsigned.ipa",
+          "size": 673693,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.0",
+          "buildVersion": "2",
+          "date": "2026-12-14T06:00:00Z",
+          "localizedDescription": "Visual pass against AlignTrack: type, spacing, cards, chart, tab bar, and the undo toast. CI saves screen snapshots.",
+          "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.0-2/OpenAlign-unsigned.ipa",
+          "size": 670206,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.0",
+          "buildVersion": "1",
+          "date": "2026-12-14T04:00:00Z",
+          "localizedDescription": "First sideload build. Wear timer, history, trays, AlignTrack backup import and export, reminders, home and lock screen widgets, and an Action Button control.",
+          "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.0-1/OpenAlign-unsigned.ipa",
+          "size": 631130,
+          "minOSVersion": "18.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {}
+      },
+      "version": "1.0",
+      "versionDate": "2026-12-14T07:00:00Z",
+      "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.0-3/OpenAlign-unsigned.ipa",
+      "size": 673693
+    }
+  ],
+  "news": [],
+  "identifier": "io.github.ry-pi.openalign",
+  "sourceURL": "https://raw.githubusercontent.com/ry-pi/openalign/source/apps.json"
+}
