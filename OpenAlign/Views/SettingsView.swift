@@ -155,40 +155,25 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionLabel(text: copy.text(.danger), palette: palette)
                 .foregroundStyle(.red)
-            if confirmingReset {
-                Text(copy.text(.resetSub))
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.red)
-                HStack {
-                    Button(copy.text(.cancel)) { confirmingReset = false }
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 40)
-                        .foregroundStyle(palette.secondary)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line))
-                    Button(copy.text(.resetBtn)) {
-                        let fresh = AlignDocument.fresh()
-                        model.replaceAll(fresh)
-                        confirmingReset = false
-                    }
+            Button {
+                confirmingReset = true
+            } label: {
+                Label(copy.text(.reset), systemImage: "arrow.counterclockwise")
+                    .font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 40)
+                    .frame(height: 44)
                     .background(Color.red)
                     .foregroundStyle(.white)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .confirmationDialog(copy.text(.resetConfirm), isPresented: $confirmingReset, titleVisibility: .visible) {
+                Button(copy.text(.resetBtn), role: .destructive) {
+                    model.replaceAll(.fresh())
                 }
-            } else {
-                Button {
-                    confirmingReset = true
-                } label: {
-                    Label(copy.text(.reset), systemImage: "arrow.counterclockwise")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 44)
-                        .background(Color.red)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                .buttonStyle(.plain)
+                Button(copy.text(.cancel), role: .cancel) {}
+            } message: {
+                Text(copy.text(.resetSub))
             }
         }
         .padding(16)

@@ -39,9 +39,9 @@ struct HomeView: View {
 
             ZStack {
                 Circle()
-                    .fill(accent.opacity(wearing ? 0.22 : 0.16))
-                    .blur(radius: 36)
-                    .padding(8)
+                    .stroke(accent.opacity(0.35), lineWidth: 16)
+                    .blur(radius: 8)
+                    .padding(46)
                 Circle()
                     .stroke(palette.track, lineWidth: 8)
                     .padding(54)
@@ -62,7 +62,7 @@ struct HomeView: View {
                     }
                     .foregroundStyle(accent)
                     Text(WearMath.clock(stats.session))
-                        .font(.system(size: 36, weight: .bold))
+                        .font(.system(size: 46, weight: .bold))
                         .tracking(-0.5)
                         .monospacedDigit()
                         .foregroundStyle(palette.text)

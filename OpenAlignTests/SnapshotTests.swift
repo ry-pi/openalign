@@ -26,6 +26,8 @@ final class SnapshotTests: XCTestCase {
         let average = wears.reduce(0, +) / 7
         XCTAssertEqual(WearMath.shortDuration(average), "21h 40m")
         XCTAssertEqual(AlignDates.home(now, language: "en", calendar: calendar), "SUNDAY, DEC 13")
+        XCTAssertGreaterThanOrEqual(Double(wears[5]) / Double(WearMath.day), 20.0 / 24.0)
+        XCTAssertGreaterThanOrEqual(Double(wears[6]) / Double(WearMath.day), 20.0 / 24.0)
         let tray = try XCTUnwrap(document.trays.last)
         XCTAssertEqual(Int((WearMath.trayProgress(tray: tray, now: now) * 100).rounded()), 59)
         XCTAssertEqual(WearMath.daysLeft(tray: tray, now: now), 3)
@@ -57,9 +59,8 @@ final class SnapshotTests: XCTestCase {
         try render("onboarding", height: 852, model: model(onboarding)) {
             RootView()
         }
-        try render("settings", height: nil, model: model(wearing)) {
-            SettingsView()
-                .environment(\.snapshotExpanded, true)
+        try render("settings", height: 852, model: model(wearing)) {
+            RootView(tab: .settings)
         }
     }
 

@@ -3,8 +3,9 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.alignContext) private var alignContext
     @State private var trayNumber = 1
-    @State private var started = Date()
+    @State private var startedOverride: Date?
     @State private var wearing = true
     @State private var outHours = 2
     @State private var outMinutes = 0
@@ -40,7 +41,7 @@ struct OnboardingView: View {
                             .font(.system(size: 16, weight: .bold))
                     }
                     field(copy.text(.dateQuestion), palette) {
-                        DatePicker("", selection: $started, displayedComponents: .date)
+                        DatePicker("", selection: startedBinding, displayedComponents: .date)
                             .labelsHidden()
                             .environment(\.locale, Locale(identifier: model.document.settings.language == "es" ? "es_ES" : "en_US"))
                     }
@@ -141,9 +142,16 @@ struct OnboardingView: View {
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.line, lineWidth: 1))
     }
 
+    private var startedBinding: Binding<Date> {
+        Binding(
+            get: { startedOverride ?? alignContext.date() },
+            set: { startedOverride = $0 }
+        )
+    }
+
     private func submit() {
-        let calendar = Calendar.current
-        let startedMS = WearMath.milliseconds(calendar.startOfDay(for: started))
+        let calendar = alignContext.resolvedCalendar()
+        let startedMS = WearMath.milliseconds(calendar.startOfDay(for: startedBinding.wrappedValue))
         let out = outHours * 60 + outMinutes
         model.mutate { document in
             AlignMutations.completeOnboarding(
@@ -152,7 +160,7 @@ struct OnboardingView: View {
                 startedAt: startedMS,
                 wearing: wearing,
                 outMinutesToday: out,
-                now: Date(),
+                now: alignContext.date(),
                 calendar: calendar
             )
         }

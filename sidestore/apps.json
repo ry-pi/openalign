@@ -20,6 +20,15 @@
       "versions": [
         {
           "version": "1.0",
+          "buildVersion": "3",
+          "date": "2026-12-14T07:00:00Z",
+          "localizedDescription": "Closer AlignTrack layout: one-line subtitles and tray dates, outline tab icons, a larger timer with a tighter ring glow, and chart labels that sit clear of the bars.",
+          "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.0-3/OpenAlign-unsigned.ipa",
+          "size": 2500000,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.0",
           "buildVersion": "2",
           "date": "2026-12-14T06:00:00Z",
           "localizedDescription": "Visual pass against AlignTrack: type, spacing, cards, chart, tab bar, and the undo toast. CI saves screen snapshots.",

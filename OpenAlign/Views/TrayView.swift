@@ -46,8 +46,8 @@ struct TrayView: View {
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
             Button {
                 model.mutate { AlignMutations.nextTray(&$0, now: alignContext.date()) }
@@ -152,12 +152,16 @@ struct TrayView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 10, weight: .bold))
-                    .tracking(0.5)
+                    .font(.system(size: 9, weight: .bold))
+                    .tracking(0.2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .textCase(.uppercase)
                     .foregroundStyle(palette.muted)
                 Text(value)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(palette.secondary)
             }
             Spacer(minLength: 0)

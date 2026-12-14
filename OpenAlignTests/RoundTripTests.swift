@@ -104,6 +104,18 @@ final class WearMathTests: XCTestCase {
         XCTAssertEqual(stats.remaining, 20 * WearMath.hour)
     }
 
+    func testGoalRemainingIsNeverNegative() {
+        let calendar = utc
+        let day = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 1, day: 1))!
+        let start = WearMath.milliseconds(day)
+        var document = AlignDocument.fresh(now: day, calendar: calendar)
+        document.settings.dailyGoalMinutes = 1320
+        document.sessions = [WearSession(id: "a", start: start, end: start + 23 * WearMath.hour, extras: [:])]
+        let stats = WearMath.today(document, now: day.addingTimeInterval(23 * 3600), calendar: calendar)
+        XCTAssertEqual(stats.remaining, 0)
+        XCTAssertGreaterThan(stats.worn, stats.goal)
+    }
+
     func testOutBudgetOver() {
         let calendar = utc
         let day = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 1, day: 1))!

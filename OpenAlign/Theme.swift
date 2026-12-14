@@ -112,7 +112,9 @@ struct PageTitle: View {
                 .tracking(-0.4)
                 .foregroundStyle(palette.text)
             Text(subtitle)
-                .font(.system(size: 14))
+                .font(.system(size: 13))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .foregroundStyle(palette.secondary)
                 .multilineTextAlignment(centered ? .center : .leading)
         }

@@ -113,6 +113,7 @@ struct Copy {
         case reset
         case resetSub
         case resetBtn
+        case resetConfirm
         case debug
         case importSuccess
         case importError
@@ -220,6 +221,7 @@ struct Copy {
         .reset: "Reset All Data",
         .resetSub: "This action is permanent and cannot be undone. All histories and configurations will be cleared.",
         .resetBtn: "Reset",
+        .resetConfirm: "Are you absolutely sure you want to reset all data?",
         .debug: "Debug",
         .importSuccess: "Data imported successfully",
         .importError: "Invalid backup file",
@@ -327,6 +329,7 @@ struct Copy {
         .reset: "Restablecer Todos los Datos",
         .resetSub: "Esta acción es permanente y no se puede deshacer. Se borrarán todos los historiales y configuraciones.",
         .resetBtn: "Restablecer",
+        .resetConfirm: "¿Estás absolutamente seguro de que deseas restablecer todos los datos?",
         .debug: "Depuración",
         .importSuccess: "Datos importados con éxito",
         .importError: "Archivo de copia de seguridad inválido",

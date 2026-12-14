@@ -12,12 +12,12 @@ enum AppTab: String, CaseIterable {
         }
     }
 
-    func symbol(selected: Bool) -> String {
+    var symbol: String {
         switch self {
-        case .home: selected ? "house.fill" : "house"
+        case .home: "house"
         case .history: "clock.arrow.circlepath"
-        case .tray: selected ? "square.stack.3d.up.fill" : "square.stack.3d.up"
-        case .settings: selected ? "gearshape.fill" : "gearshape"
+        case .tray: "square.stack.3d.up"
+        case .settings: "gearshape"
         }
     }
 }
@@ -80,7 +80,7 @@ struct RootView: View {
                     tab = item
                 } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: item.symbol(selected: selected))
+                        Image(systemName: item.symbol)
                             .font(.system(size: 20, weight: .regular))
                         Text(item.title(model.copy))
                             .font(.system(size: 10, weight: .medium))

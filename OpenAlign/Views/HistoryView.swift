@@ -50,8 +50,8 @@ struct HistoryView: View {
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.top, 16)
-            .padding(.bottom, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 28)
         }
     }
 
@@ -105,29 +105,56 @@ struct HistoryView: View {
 
     private func chart(days: [Date], wears: [Int64], palette: Palette, copy: Copy) -> some View {
         let goal = CGFloat(model.document.settings.dailyGoalMinutes) / 1440
-        let plot: CGFloat = 128
         return VStack(spacing: 10) {
-            ZStack(alignment: .bottom) {
-                HStack(alignment: .bottom, spacing: 0) {
-                    ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                        let worn = wears[index]
-                        Button {
-                            selected = day
-                        } label: {
-                            VStack(spacing: 0) {
-                                Spacer(minLength: 0)
-                                UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(topLeading: 6, bottomLeading: 0, bottomTrailing: 0, topTrailing: 6))
-                                    .fill(barColor(worn, palette: palette))
-                                    .frame(width: 20, height: max(4, plot * WearMath.barHeight(worn: worn) / 100))
+            GeometryReader { geo in
+                let height = geo.size.height
+                let width = geo.size.width
+                let safeY = height * (1 - 20 / 24)
+                let goalY = height * (1 - min(1, max(0, goal)))
+                ZStack(alignment: .topLeading) {
+                    HStack(alignment: .bottom, spacing: 0) {
+                        ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                            let worn = wears[index]
+                            Button {
+                                selected = day
+                            } label: {
+                                VStack(spacing: 0) {
+                                    Spacer(minLength: 0)
+                                    UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(topLeading: 6, bottomLeading: 0, bottomTrailing: 0, topTrailing: 6))
+                                        .fill(barColor(worn, palette: palette))
+                                        .frame(width: 20, height: height * WearMath.barHeight(worn: worn) / 100)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                    Path { path in
+                        path.move(to: CGPoint(x: 0, y: safeY))
+                        path.addLine(to: CGPoint(x: width - 78, y: safeY))
+                    }
+                    .stroke(Color.red.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    Path { path in
+                        path.move(to: CGPoint(x: 32, y: goalY))
+                        path.addLine(to: CGPoint(x: width, y: goalY))
+                    }
+                    .stroke(palette.muted.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [1.5, 3]))
+                    Text(copy.text(.goal).uppercased())
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(palette.muted)
+                        .padding(.horizontal, 2)
+                        .background(palette.card)
+                        .position(x: 16, y: goalY)
+                    Text(copy.text(.minSafe).uppercased())
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(Color.red.opacity(0.75))
+                        .lineLimit(1)
+                        .padding(.horizontal, 2)
+                        .background(palette.card)
+                        .position(x: width - 38, y: safeY)
                 }
-                chartLines(plot: plot, goalFromBottom: goal, palette: palette, copy: copy)
             }
-            .frame(height: plot)
+            .frame(height: 128)
             HStack(spacing: 0) {
                 ForEach(days, id: \.timeIntervalSince1970) { day in
                     Text(AlignDates.narrowWeekday(day, language: model.document.settings.language, calendar: calendar))
@@ -137,37 +164,6 @@ struct HistoryView: View {
                 }
             }
         }
-    }
-
-    private func chartLines(plot: CGFloat, goalFromBottom: CGFloat, palette: Palette, copy: Copy) -> some View {
-        let safeY = plot * (1 - 20 / 24)
-        let goalY = plot * (1 - min(1, max(0, goalFromBottom)))
-        return GeometryReader { geo in
-            let width = geo.size.width
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: safeY))
-                path.addLine(to: CGPoint(x: width, y: safeY))
-            }
-            .stroke(Color.red.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: goalY))
-                path.addLine(to: CGPoint(x: width, y: goalY))
-            }
-            .stroke(palette.muted.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [1.5, 3]))
-            Text(copy.text(.goal).uppercased())
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(palette.muted)
-                .padding(.horizontal, 3)
-                .background(palette.card)
-                .position(x: 22, y: goalY)
-            Text(copy.text(.minSafe).uppercased())
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(Color.red.opacity(0.75))
-                .padding(.horizontal, 3)
-                .background(palette.card)
-                .position(x: width - 48, y: safeY)
-        }
-        .allowsHitTesting(false)
     }
 
     private func barColor(_ worn: Int64, palette: Palette) -> Color {
