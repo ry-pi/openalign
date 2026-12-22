@@ -16,7 +16,8 @@ final class SnapshotTests: XCTestCase {
         let document = try loadExport()
         let stats = WearMath.today(document, now: now, calendar: calendar)
         XCTAssertEqual(WearMath.cardDuration(stats.worn), "20hrs 21mins")
-        XCTAssertEqual(WearMath.cardDuration(stats.remaining), "1hrs 38mins")
+        XCTAssertEqual(WearMath.cardDuration(stats.remaining), "1hrs 39mins")
+        XCTAssertEqual(WearMath.minutes(stats.worn) + WearMath.minutes(stats.remaining), 1320)
         XCTAssertEqual(WearMath.cardDuration(stats.out), "2hrs 28mins")
         XCTAssertTrue(stats.over)
         XCTAssertEqual(WearMath.cardDuration(abs(stats.budgetLeft)), "28mins")
@@ -30,7 +31,7 @@ final class SnapshotTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Double(wears[6]) / Double(WearMath.day), 20.0 / 24.0)
         let tray = try XCTUnwrap(document.trays.last)
         XCTAssertEqual(Int((WearMath.trayProgress(tray: tray, now: now) * 100).rounded()), 59)
-        XCTAssertEqual(WearMath.daysLeft(tray: tray, now: now), 3)
+        XCTAssertEqual(WearMath.daysLeft(tray: tray, now: now, calendar: calendar), 3)
     }
 
     func testRenderScreens() throws {
@@ -50,7 +51,10 @@ final class SnapshotTests: XCTestCase {
         try render("history", height: 852, model: model(wearing)) {
             RootView(tab: .history)
         }
-        try render("tray", height: 852, model: model(wearing)) {
+        try render("tray", height: 1400, model: model(wearing)) {
+            RootView(tab: .tray)
+        }
+        try render("openalign-tray", height: 1400, model: model(wearing)) {
             RootView(tab: .tray)
         }
         try render("day-detail", height: 852, model: model(wearing)) {
@@ -59,13 +63,37 @@ final class SnapshotTests: XCTestCase {
         try render("onboarding", height: 852, model: model(onboarding)) {
             RootView()
         }
-        try render("settings", height: 852, model: model(wearing)) {
+        try render("settings", height: nil, model: model(wearing)) {
             RootView(tab: .settings)
+        }
+        try render("openalign-settings", height: nil, model: model(wearing)) {
+            RootView(tab: .settings)
+        }
+
+        let modern = model(wearing, style: .modern)
+        let modernOut = model(out, style: .modern)
+        try render("modern-home-wearing", height: 852, model: modern) {
+            RootView()
+        }
+        try render("modern-home-out", height: 852, model: modernOut) {
+            RootView()
+        }
+        try render("modern-history", height: 852, model: modern) {
+            RootView(tab: .history)
+        }
+        try render("modern-tray", height: 1400, model: modern) {
+            RootView(tab: .tray)
+        }
+        try render("modern-settings", height: 852, model: modern) {
+            RootView(tab: .settings)
+        }
+        try render("modern-day-detail", height: 852, model: modern) {
+            RootView(tab: .history, historyDay: day)
         }
     }
 
-    private func model(_ document: AlignDocument) -> AppModel {
-        AppModel(previewDocument: document, now: now, calendar: calendar)
+    private func model(_ document: AlignDocument, style: UIStyle = .openalign) -> AppModel {
+        AppModel(previewDocument: document, now: now, calendar: calendar, uiStyle: style, appearance: style == .modern ? .dark : .oled)
     }
 
     private func loadExport() throws -> AlignDocument {
@@ -83,6 +111,9 @@ final class SnapshotTests: XCTestCase {
                 .environmentObject(model)
                 .environment(\.alignContext, context)
                 .environment(\.colorScheme, .dark)
+                .environment(\.openAlignAppearance, model.appearance)
+                .environment(\.openAlignModern, model.isModern)
+                .environment(\.snapshotExpanded, true)
                 .frame(width: 393)
             let host = UIHostingController(rootView: probe)
             host.view.bounds.size.width = 393
@@ -92,6 +123,9 @@ final class SnapshotTests: XCTestCase {
             .environmentObject(model)
             .environment(\.alignContext, context)
             .environment(\.colorScheme, .dark)
+            .environment(\.openAlignAppearance, model.appearance)
+            .environment(\.openAlignModern, model.isModern)
+            .environment(\.snapshotExpanded, true)
             .preferredColorScheme(.dark)
             .safeAreaPadding(.top, height == nil ? 0 : 59)
             .safeAreaPadding(.bottom, height == nil ? 0 : 34)

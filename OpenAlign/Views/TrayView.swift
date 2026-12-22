@@ -8,6 +8,7 @@ struct TrayView: View {
     @State private var number = ""
     @State private var start = Date()
     @State private var end = Date()
+    @State private var viewingDay: Date?
 
     var body: some View {
         if let frozen = alignContext.now {
@@ -24,9 +25,12 @@ struct TrayView: View {
         let copy = model.copy
         let calendar = alignContext.resolvedCalendar()
         let trays = model.document.trays
-        let active = trays.last
-        let previous = trays.dropLast().reversed()
-        return VStack(spacing: 0) {
+        let active = TrayCalendar.activeTray(in: trays)
+        let previous = trays.filter { $0.id != active?.id }.reversed()
+        if let viewingDay {
+            return AnyView(DayDetailView(day: viewingDay) { self.viewingDay = nil })
+        }
+        return AnyView(VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     PageTitle(title: copy.text(.trayTitle), subtitle: copy.text(.traySubtitle), palette: palette)
@@ -37,6 +41,7 @@ struct TrayView: View {
                             .font(.system(size: 14))
                             .foregroundStyle(palette.muted)
                     }
+                    TrayCalendarView(now: now, onEditTray: { beginEdit($0) }, onViewDay: { viewingDay = $0 })
                     if !previous.isEmpty {
                         SectionLabel(text: copy.text(.previousTrays), palette: palette)
                             .padding(.top, 8)
@@ -50,7 +55,7 @@ struct TrayView: View {
                 .padding(.bottom, 24)
             }
             Button {
-                model.mutate { AlignMutations.nextTray(&$0, now: alignContext.date()) }
+                model.mutate { AlignMutations.nextTray(&$0, now: alignContext.date(), calendar: alignContext.resolvedCalendar()) }
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
@@ -68,11 +73,11 @@ struct TrayView: View {
             .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 12)
-        }
+        })
     }
 
     private func activeCard(_ tray: AlignerTray, now: Date, palette: Palette, copy: Copy, calendar: Calendar) -> some View {
-        let days = WearMath.daysLeft(tray: tray, now: now)
+        let days = WearMath.daysLeft(tray: tray, now: now, calendar: calendar)
         let progress = WearMath.trayProgress(tray: tray, now: now)
         let language = model.document.settings.language
         return Card(palette: palette, padding: 24) {

@@ -124,6 +124,20 @@ struct Copy {
         case hours22
         case hours23
         case minutes
+        case uiStyle
+        case uiOpenAlign
+        case uiModern
+        case oled
+        case calendar
+        case noTray
+        case switchDay
+        case projected
+        case viewSessions
+        case editTray
+        case delete
+        case month
+        case gap
+        case wearLogged
     }
 
     static let english: [Key: String] = [
@@ -231,7 +245,21 @@ struct Copy {
         .hours21: "21 hours",
         .hours22: "22 hours (Recommended)",
         .hours23: "23 hours",
-        .minutes: "minutes"
+        .minutes: "minutes",
+        .uiStyle: "Interface",
+        .uiOpenAlign: "OpenAlign",
+        .uiModern: "Modern",
+        .oled: "OLED",
+        .calendar: "Tray Calendar",
+        .noTray: "No tray",
+        .switchDay: "Tray switch",
+        .projected: "Projected",
+        .viewSessions: "View sessions",
+        .editTray: "Edit tray",
+        .delete: "Delete",
+        .month: "Month",
+        .gap: "No tray this day",
+        .wearLogged: "Wear logged"
     ]
 
     static let spanish: [Key: String] = [
@@ -339,6 +367,20 @@ struct Copy {
         .hours21: "21 horas",
         .hours22: "22 horas (Recomendado)",
         .hours23: "23 horas",
-        .minutes: "minutos"
+        .minutes: "minutos",
+        .uiStyle: "Interfaz",
+        .uiOpenAlign: "OpenAlign",
+        .uiModern: "Moderna",
+        .oled: "OLED",
+        .calendar: "Calendario de alineadores",
+        .noTray: "Sin alineador",
+        .switchDay: "Cambio de alineador",
+        .projected: "Previsto",
+        .viewSessions: "Ver sesiones",
+        .editTray: "Editar alineador",
+        .delete: "Eliminar",
+        .month: "Mes",
+        .gap: "Sin alineador este día",
+        .wearLogged: "Uso registrado"
     ]
 }

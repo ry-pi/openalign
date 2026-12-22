@@ -89,6 +89,14 @@ jobs:
           test -f build/snapshots/settings.png
           test -f build/snapshots/onboarding.png
           test -f build/snapshots/day-detail.png
+          test -f build/snapshots/openalign-tray.png
+          test -f build/snapshots/openalign-settings.png
+          test -f build/snapshots/modern-home-wearing.png
+          test -f build/snapshots/modern-home-out.png
+          test -f build/snapshots/modern-history.png
+          test -f build/snapshots/modern-tray.png
+          test -f build/snapshots/modern-settings.png
+          test -f build/snapshots/modern-day-detail.png
       - name: Upload screen snapshots
         uses: actions/upload-artifact@v6
         with:

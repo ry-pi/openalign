@@ -22,7 +22,15 @@ enum WearMath {
 
     static func dayEnd(_ dayStart: Int64, calendar: Calendar = .current) -> Int64 {
         let next = calendar.date(byAdding: .day, value: 1, to: date(dayStart)) ?? date(dayStart + day)
-        return milliseconds(next) - 1
+        return milliseconds(next)
+    }
+
+    static func addDays(_ dayStart: Date, _ days: Int, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: dayStart)) ?? dayStart
+    }
+
+    static func minutes(_ ms: Int64) -> Int64 {
+        max(0, ms) / minute
     }
 
     /// Wear time overlapping the calendar day of `day`, matching AlignTrack's session sum.
@@ -33,7 +41,7 @@ enum WearMath {
         var total: Int64 = 0
         for session in sessions {
             let open = session.end ?? nowMS
-            if session.start > end || open < start { continue }
+            if session.start >= end || open <= start { continue }
             let lower = max(session.start, start)
             let upper = min(open, end)
             if upper > lower { total += upper - lower }
@@ -55,8 +63,10 @@ enum WearMath {
     static func today(_ document: AlignDocument, now: Date, calendar: Calendar = .current) -> TodayStats {
         let nowMS = milliseconds(now)
         let worn = worn(sessions: document.sessions, day: now, now: now, calendar: calendar)
-        let goal = Int64(document.settings.dailyGoalMinutes) * minute
-        let remaining = max(0, goal - worn)
+        let goalMinutes = Int64(max(0, document.settings.dailyGoalMinutes))
+        let goal = goalMinutes * minute
+        let wornMinutes = minutes(worn)
+        let remaining = max(0, goalMinutes - wornMinutes) * minute
         let elapsed = max(0, nowMS - startOfDay(nowMS, calendar: calendar))
         let out = max(0, elapsed - worn)
         let budget = max(0, Int64(1440 - document.settings.dailyGoalMinutes) * minute)
@@ -99,6 +109,14 @@ enum WearMath {
         return "\(parts.hours)h \(parts.minutes)m"
     }
 
+    /// App-wide compact duration: "20h 21m", "2h", "28m", "0m".
+    static func compactDuration(_ ms: Int64) -> String {
+        let parts = hoursMinutes(abs(ms))
+        if parts.hours == 0 { return "\(parts.minutes)m" }
+        if parts.minutes == 0 { return "\(parts.hours)h" }
+        return "\(parts.hours)h \(parts.minutes)m"
+    }
+
     static func clock(_ ms: Int64) -> String {
         let seconds = max(0, ms / 1000)
         let hours = seconds / 3600
@@ -125,17 +143,19 @@ enum WearMath {
         let start = startOfDay(milliseconds(day), calendar: calendar)
         let end = dayEnd(start, calendar: calendar)
         return sessions.filter { session in
-            let startsInside = session.start >= start && session.start <= end
-            let endsInside = session.end.map { $0 >= start && $0 <= end } ?? false
-            let covers = session.start < start && (session.end == nil || (session.end ?? 0) > end)
+            let startsInside = session.start >= start && session.start < end
+            let endsInside = session.end.map { $0 > start && $0 < end } ?? false
+            let covers = session.start < start && (session.end == nil || (session.end ?? 0) > start)
             return startsInside || endsInside || covers
         }
         .sorted { $0.start < $1.start }
     }
 
-    static func daysLeft(tray: AlignerTray, now: Date) -> Int {
-        let remain = tray.expectedEnd - milliseconds(now)
-        return max(0, Int((Double(remain) / Double(day)).rounded(.up)))
+    static func daysLeft(tray: AlignerTray, now: Date, calendar: Calendar = .current) -> Int {
+        let today = calendar.startOfDay(for: now)
+        let end = calendar.startOfDay(for: date(tray.expectedEnd))
+        let days = calendar.dateComponents([.day], from: today, to: end).day ?? 0
+        return max(0, days)
     }
 
     static func trayProgress(tray: AlignerTray, now: Date) -> Double {

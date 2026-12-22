@@ -86,7 +86,7 @@ enum WearStore {
 
     private static func loadUnlocked() -> AlignDocument? {
         guard let located = locateUnlocked() else { return nil }
-        return try? AlignDocument.parse(located.data)
+        return (try? AlignDocument.parse(located.data))?.repaired()
     }
 
     private static func locateUnlocked() -> Located? {
@@ -104,7 +104,8 @@ enum WearStore {
                 consider(root.appendingPathComponent(fileName), source: "app group \(identifier)")
             }
         }
-        if !isExtension {
+        // Shared group files win over the private fallback so the widget and the app stay on one copy.
+        if best == nil, !isExtension {
             consider(localURL(), source: "local application support")
         }
         if best == nil {
@@ -153,7 +154,7 @@ enum ReminderSync {
         guard document.currentState == "out", document.settings.reminderMinutes > 0 else { return }
         let elapsed = now.timeIntervalSince1970 - Double(document.lastTransition) / 1000
         let remaining = Double(document.settings.reminderMinutes) * 60 - elapsed
-        guard remaining > 1 else { return }
+        let delay = remaining > 1 ? remaining : 1
         let content = UNMutableNotificationContent()
         if document.settings.language == "es" {
             content.title = "Alineadores fuera"
@@ -163,7 +164,7 @@ enum ReminderSync {
             content.body = "They have been out for \(document.settings.reminderMinutes) minutes."
         }
         content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: remaining, repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
         center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
     }
 

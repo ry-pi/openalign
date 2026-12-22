@@ -4,6 +4,7 @@ enum AlignMutations {
     static func putIn(_ document: inout AlignDocument, now: Date) {
         guard document.currentState != "wearing" else { return }
         let stamp = WearMath.milliseconds(now)
+        closeOpenSessions(&document, at: stamp)
         document.sessions.append(WearSession(id: AlignIDs.make(), start: stamp, end: nil, extras: [:]))
         document.currentState = "wearing"
         document.lastTransition = stamp
@@ -12,14 +13,18 @@ enum AlignMutations {
     static func takeOut(_ document: inout AlignDocument, now: Date) {
         guard document.currentState != "out" else { return }
         let stamp = WearMath.milliseconds(now)
+        closeOpenSessions(&document, at: stamp)
+        document.currentState = "out"
+        document.lastTransition = stamp
+    }
+
+    static func closeOpenSessions(_ document: inout AlignDocument, at stamp: Int64) {
         document.sessions = document.sessions.map { session in
             guard session.end == nil else { return session }
             var closed = session
-            closed.end = stamp
+            closed.end = max(stamp, session.start)
             return closed
         }
-        document.currentState = "out"
-        document.lastTransition = stamp
     }
 
     static func toggle(_ document: inout AlignDocument, now: Date) {
@@ -66,24 +71,35 @@ enum AlignMutations {
     }
 
     static func updateTray(_ document: inout AlignDocument, id: String, number: Int, startedAt: Int64, expectedEnd: Int64) {
+        let end = max(expectedEnd, startedAt)
         document.trays = document.trays.map { tray in
             guard tray.id == id else { return tray }
             var updated = tray
-            updated.number = number
+            updated.number = max(1, number)
             updated.startedAt = startedAt
-            updated.expectedEnd = expectedEnd
+            updated.expectedEnd = end
             return updated
         }
     }
 
-    static func nextTray(_ document: inout AlignDocument, now: Date) {
+    static func deleteTray(_ document: inout AlignDocument, id: String) {
+        document.trays.removeAll { $0.id == id }
+    }
+
+    static func nextTray(_ document: inout AlignDocument, now: Date, calendar: Calendar = .current) {
         let stamp = WearMath.milliseconds(now)
+        if let index = document.trays.indices.last {
+            if document.trays[index].expectedEnd > stamp {
+                document.trays[index].expectedEnd = stamp
+            }
+        }
         let number = (document.trays.map(\.number).max() ?? 0) + 1
+        let endDate = calendar.date(byAdding: .day, value: 7, to: now) ?? now.addingTimeInterval(TimeInterval(WearMath.week) / 1000)
         document.trays.append(AlignerTray(
             id: AlignIDs.make(),
             number: number,
             startedAt: stamp,
-            expectedEnd: stamp + WearMath.week,
+            expectedEnd: WearMath.milliseconds(endDate),
             extras: [:]
         ))
     }
@@ -101,35 +117,42 @@ enum AlignMutations {
         let count = max(1, trayNumber)
         var trays: [AlignerTray] = []
         for number in 1..<count {
-            let start = startedAt - Int64(count - number) * WearMath.week
+            let startDate = calendar.date(byAdding: .day, value: -7 * (count - number), to: WearMath.date(startedAt)) ?? WearMath.date(startedAt)
+            let start = WearMath.milliseconds(calendar.startOfDay(for: startDate))
+            let end = WearMath.milliseconds(calendar.date(byAdding: .day, value: 7, to: WearMath.date(start)) ?? WearMath.date(start))
             trays.append(AlignerTray(
                 id: "tray-\(number)-\(AlignIDs.make(length: 3))",
                 number: number,
                 startedAt: start,
-                expectedEnd: start + WearMath.week,
+                expectedEnd: end,
                 extras: [:]
             ))
         }
+        let currentEnd = WearMath.milliseconds(calendar.date(byAdding: .day, value: 7, to: WearMath.date(startedAt)) ?? WearMath.date(startedAt))
         trays.append(AlignerTray(
             id: "tray-\(count)-\(AlignIDs.make(length: 3))",
             number: count,
             startedAt: startedAt,
-            expectedEnd: startedAt + WearMath.week,
+            expectedEnd: currentEnd,
             extras: [:]
         ))
 
         var sessions: [WearSession] = []
-        let todayStart = WearMath.startOfDay(stamp, calendar: calendar)
-        var cursor = WearMath.startOfDay(trays[0].startedAt, calendar: calendar)
-        while cursor < todayStart {
+        let todayStartDate = calendar.startOfDay(for: now)
+        var cursorDate = calendar.startOfDay(for: WearMath.date(trays[0].startedAt))
+        while cursorDate < todayStartDate {
+            let cursor = WearMath.milliseconds(cursorDate)
+            let wearStart = calendar.date(byAdding: .hour, value: 1, to: cursorDate) ?? cursorDate
+            let wearEnd = calendar.date(byAdding: .minute, value: 22 * 60, to: wearStart) ?? wearStart
             sessions.append(WearSession(
                 id: "session-mock-\(cursor)-\(AlignIDs.make(length: 3))",
-                start: cursor + WearMath.hour,
-                end: cursor + 1380 * WearMath.minute,
+                start: WearMath.milliseconds(wearStart),
+                end: WearMath.milliseconds(wearEnd),
                 extras: [:]
             ))
-            cursor += WearMath.day
+            cursorDate = calendar.date(byAdding: .day, value: 1, to: cursorDate) ?? cursorDate.addingTimeInterval(86_400)
         }
+        let todayStart = WearMath.milliseconds(todayStartDate)
         let elapsed = stamp - todayStart
         let outMS = Int64(outMinutesToday) * WearMath.minute
         let worn = max(0, elapsed - outMS)

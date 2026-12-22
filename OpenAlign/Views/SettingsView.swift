@@ -116,13 +116,26 @@ struct SettingsView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 8) {
+                    Text(copy.text(.uiStyle))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.fieldLabel)
+                    HStack(spacing: 4) {
+                        styleButton(.openalign, copy.text(.uiOpenAlign), palette)
+                        styleButton(.modern, copy.text(.uiModern), palette)
+                    }
+                    .padding(4)
+                    .background(palette.segment)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                VStack(alignment: .leading, spacing: 8) {
                     Text(copy.text(.appearance))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(palette.fieldLabel)
                     HStack(spacing: 4) {
-                        appearanceButton("light", copy.text(.light), palette)
-                        appearanceButton("dark", copy.text(.dark), palette)
-                        appearanceButton("system", copy.text(.system), palette)
+                        appearanceButton(.light, copy.text(.light), palette)
+                        appearanceButton(.dark, copy.text(.dark), palette)
+                        appearanceButton(.oled, copy.text(.oled), palette)
+                        appearanceButton(.system, copy.text(.system), palette)
                     }
                     .padding(4)
                     .background(palette.segment)
@@ -200,10 +213,25 @@ struct SettingsView: View {
         }
     }
 
-    private func appearanceButton(_ mode: String, _ title: String, _ palette: Palette) -> some View {
-        let selected = model.document.settings.darkMode == mode
+    private func styleButton(_ style: UIStyle, _ title: String, _ palette: Palette) -> some View {
+        let selected = model.uiStyle == style
         return Button(title) {
-            model.mutate { $0.settings.darkMode = mode }
+            model.setUIStyle(style)
+        }
+        .font(.system(size: 13, weight: .semibold))
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .foregroundStyle(selected ? palette.text : palette.muted)
+        .background(selected ? palette.card : Color.clear)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .shadow(color: selected ? .black.opacity(0.25) : .clear, radius: 1, y: 1)
+        .buttonStyle(.plain)
+    }
+
+    private func appearanceButton(_ mode: AppearanceMode, _ title: String, _ palette: Palette) -> some View {
+        let selected = model.appearance == mode
+        return Button(title) {
+            model.setAppearance(mode)
         }
         .font(.system(size: 13, weight: .semibold))
         .frame(maxWidth: .infinity)

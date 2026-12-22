@@ -38,17 +38,21 @@ struct RootView: View {
         let palette = Palette(scheme: colorScheme)
         Group {
             if model.document.onboardingCompleted {
-                tabContent
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        VStack(spacing: 8) {
-                            if model.undoDocument != nil {
-                                undoBar(palette)
-                                    .padding(.horizontal, 16)
+                if model.isModern {
+                    ModernRootView(tab: tab, historyDay: historyDay)
+                } else {
+                    tabContent
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            VStack(spacing: 8) {
+                                if model.undoDocument != nil {
+                                    undoBar(palette)
+                                        .padding(.horizontal, 16)
+                                }
+                                tabBar(palette)
                             }
-                            tabBar(palette)
+                            .background(palette.background)
                         }
-                        .background(palette.background)
-                    }
+                }
             } else {
                 OnboardingView()
             }
@@ -103,15 +107,15 @@ struct RootView: View {
             VStack(spacing: 0) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Action recorded")
+                        Text(model.copy.text(.actionRecorded))
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(palette.text)
-                        Text("Revert using the undo button")
+                        Text(model.copy.text(.undo))
                             .font(.system(size: 12))
                             .foregroundStyle(palette.muted)
                     }
                     Spacer(minLength: 8)
-                    Button("Undo") { model.undo() }
+                    Button(model.copy.text(.undo)) { model.undo() }
                         .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)

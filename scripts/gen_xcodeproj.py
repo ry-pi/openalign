@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0"
-BUILD = "3"
+VERSION = "1.1"
+BUILD = "4"
 
 
 def uid(name: str) -> str:

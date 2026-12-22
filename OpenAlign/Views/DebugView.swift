@@ -101,6 +101,8 @@ struct DebugView: View {
         lines.append("24-hour clock: \(model.document.settings.use24HourClock)")
         lines.append("Appearance: \(model.document.settings.darkMode)")
         lines.append("Language: \(model.document.settings.language)")
+        lines.append("Interface: \(model.uiStyle.rawValue)")
+        lines.append("Appearance: \(model.appearance.rawValue)")
         report = lines.joined(separator: "\n")
     }
 

@@ -130,11 +130,12 @@ struct AlignDocument: Equatable {
 
     static func fresh(now: Date = Date(), calendar: Calendar = .current) -> AlignDocument {
         let stamp = WearMath.milliseconds(now)
+        let end = calendar.date(byAdding: .day, value: 7, to: now) ?? now.addingTimeInterval(TimeInterval(WearMath.week) / 1000)
         let tray = AlignerTray(
             id: "initial-tray",
             number: 1,
             startedAt: stamp,
-            expectedEnd: stamp + WearMath.week,
+            expectedEnd: WearMath.milliseconds(end),
             extras: [:]
         )
         return AlignDocument(
@@ -164,8 +165,40 @@ struct AlignDocument: Equatable {
     }
 
     func exportData() -> Data {
-        let text = json().pretty(preferredKeys: AlignJSON.documentKeys) + "\n"
+        var copy = self
+        if copy.settings.darkMode == "oled" {
+            copy.settings.darkMode = "dark"
+        }
+        let text = copy.json().pretty(preferredKeys: AlignJSON.documentKeys) + "\n"
         return Data(text.utf8)
+    }
+
+    /// Close impossible open-session states without inventing wear time.
+    func repaired(now: Date = Date()) -> AlignDocument {
+        var next = self
+        let stamp = WearMath.milliseconds(now)
+        let opens = next.sessions.indices.filter { next.sessions[$0].end == nil }
+        if next.currentState == "out" {
+            for index in opens {
+                next.sessions[index].end = max(next.lastTransition, next.sessions[index].start)
+            }
+        } else if next.currentState == "wearing", opens.count > 1 {
+            let keep = opens.max { next.sessions[$0].start < next.sessions[$1].start } ?? opens[0]
+            for index in opens where index != keep {
+                let closeAt = min(stamp, next.sessions[keep].start)
+                next.sessions[index].end = max(closeAt, next.sessions[index].start)
+            }
+        }
+        next.sessions = next.sessions.map { session in
+            guard let end = session.end, end < session.start else { return session }
+            var fixed = session
+            fixed.end = session.start
+            return fixed
+        }
+        if next.settings.darkMode == "oled" {
+            next.settings.darkMode = "dark"
+        }
+        return next
     }
 
     static func parse(_ data: Data) throws -> AlignDocument {

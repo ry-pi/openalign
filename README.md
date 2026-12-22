@@ -6,7 +6,7 @@ Nothing leaves the phone. There is no account, no server, and no analytics.
 
 | | |
 | --- | --- |
-| Version | 1.0 (3) |
+| Version | 1.1 (4) |
 | Bundle id | `com.local.openalign` |
 | Widget | `com.local.openalign.widgets` |
 | SideStore source | https://raw.githubusercontent.com/ry-pi/openalign/source/apps.json |
@@ -26,7 +26,7 @@ SideStore 0.7 rewrites those ids to `com.local.openalign.<TEAM>` and `com.local.
 
 Refresh the source when a newer build is published. Each release is `v<version>-<build>` and is inserted at the top of `apps.json`.
 
-The IPA is also on the release page: https://github.com/ry-pi/openalign/releases/tag/v1.0-3
+The IPA is also on the release page: https://github.com/ry-pi/openalign/releases/tag/v1.1-4
 
 ## Action Button
 
@@ -44,8 +44,8 @@ Home Screen and Lock Screen widgets show wearing or out, plus time worn today. I
 
 - **Home.** Date, a ring for today’s progress toward the wear goal, the current session (`HH:MM:SS`), worn today, goal remaining, out today, and out-budget left. The budget turns orange and reads “28mins over” once you pass it. **Take them out** / **Put them in** switches state.
 - **History.** Seven-day average, Safe or Low Wear against the 20-hour line, a Mon–Sun bar chart with the goal line and the dashed minimum-safe line, and 14 compliance rows. A row opens that day’s sessions. Sessions can be added, edited, or deleted. Delete is undoable for a few seconds.
-- **Tray.** Active tray, days left, dates, progress, previous trays, and **Add Next Tray**. Trays default to 7 days. The pencil edits number and dates.
-- **Settings.** Daily goal (22 hours recommended), wear reminder, 24-hour clock, English or Español, Light / Dark / System, export, import, and reset. Dark mode uses a true black background. The 24-hour switch changes clock times such as session start and end. The reminder schedules a local notification after that many minutes out, and cancels it when the aligners go back in.
+- **Tray.** Active tray, days left, dates, progress, a day-by-day tray calendar, previous trays, and **Add Next Tray**. Trays default to 7 days. The pencil edits number and dates. Tapping a calendar day shows that day's tray and wear time.
+- **Settings.** Daily goal (22 hours recommended), wear reminder, 24-hour clock, English or Español, Light / Dark / OLED / System, OpenAlign or Modern interface, export, import, and reset. OpenAlign keeps the AlignTrack layout. Modern uses stock SwiftUI lists and compact headers. OLED is stored as Dark in AlignTrack backups. The 24-hour switch changes clock times such as session start and end. The reminder schedules a local notification after that many minutes out, and cancels it when the aligners go back in.
 - **Debug.** Settings → Debug runs a report (storage path, which App Group resolved, shortcut and control registration, notification permission, counts, version) and copies it.
 
 Backups are AlignTrack JSON (`.json` share sheet, file picker to import). Unknown keys are kept. An open wear session is stored without an `end` field.

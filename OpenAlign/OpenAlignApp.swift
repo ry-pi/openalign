@@ -10,6 +10,8 @@ struct OpenAlignApp: App {
                 .environmentObject(model)
                 .preferredColorScheme(model.preferredScheme)
                 .tint(Palette.green)
+                .environment(\.openAlignAppearance, model.appearance)
+                .environment(\.openAlignModern, model.isModern)
         }
     }
 }

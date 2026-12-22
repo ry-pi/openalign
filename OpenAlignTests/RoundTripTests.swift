@@ -80,6 +80,8 @@ final class WearMathTests: XCTestCase {
         XCTAssertEqual(WearMath.cardDuration(2 * WearMath.hour), "2hrs")
         XCTAssertEqual(WearMath.cardDuration(0), "0 mins")
         XCTAssertEqual(WearMath.shortDuration(21 * WearMath.hour + 40 * WearMath.minute), "21h 40m")
+        XCTAssertEqual(WearMath.compactDuration(20 * WearMath.hour + 21 * WearMath.minute), "20h 21m")
+        XCTAssertEqual(WearMath.compactDuration(28 * WearMath.minute), "28m")
         XCTAssertEqual(WearMath.clock(3_661_000), "01:01:01")
     }
 

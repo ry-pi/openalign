@@ -18,6 +18,14 @@ private struct SnapshotExpandedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct AppearanceKey: EnvironmentKey {
+    static let defaultValue = AppearanceMode.system
+}
+
+private struct ModernKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     var alignContext: AlignContext {
         get { self[AlignContextKey.self] }
@@ -28,15 +36,36 @@ extension EnvironmentValues {
         get { self[SnapshotExpandedKey.self] }
         set { self[SnapshotExpandedKey.self] = newValue }
     }
+
+    var openAlignAppearance: AppearanceMode {
+        get { self[AppearanceKey.self] }
+        set { self[AppearanceKey.self] = newValue }
+    }
+
+    var openAlignModern: Bool {
+        get { self[ModernKey.self] }
+        set { self[ModernKey.self] = newValue }
+    }
 }
 
 struct Palette {
     var scheme: ColorScheme
+    var appearance: AppearanceMode = .system
+    var modern: Bool = false
 
     var dark: Bool { scheme == .dark }
-    /// OLED black in dark mode. Cards stay zinc-900, matching AlignTrack.
-    var background: Color { dark ? .black : Color(red: 244 / 255, green: 244 / 255, blue: 246 / 255) }
-    var card: Color { dark ? Self.zinc900 : .white }
+    var oled: Bool { appearance == .oled || (!modern && dark) }
+    /// Classic AlignTrack dark is OLED black. Modern Dark uses stock greys; OLED is pure black.
+    var background: Color {
+        if !dark { return modern ? Color(.systemGroupedBackground) : Color(red: 244 / 255, green: 244 / 255, blue: 246 / 255) }
+        if oled { return .black }
+        return Color(.systemGroupedBackground)
+    }
+    var card: Color {
+        if !dark { return modern ? Color(.secondarySystemGroupedBackground) : .white }
+        if modern && !oled { return Color(.secondarySystemGroupedBackground) }
+        return Self.zinc900
+    }
     var field: Color { dark ? .black.opacity(0.35) : Color.black.opacity(0.03) }
     var segment: Color { dark ? Self.zinc950 : Color(red: 0.93, green: 0.93, blue: 0.94) }
     var text: Color { dark ? Self.zinc100 : Color(red: 0.09, green: 0.09, blue: 0.11) }
