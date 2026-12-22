@@ -29,7 +29,7 @@ struct ModernHomeView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(accent)
             }
-            Text(AlignDates.home(now, language: model.document.settings.language, calendar: calendar))
+            Text(AlignDates.homeTitle(now, language: model.document.settings.language, calendar: calendar))
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -84,16 +84,21 @@ struct ModernHomeView: View {
             Button {
                 model.mutate { AlignMutations.toggle(&$0, now: alignContext.date()) }
             } label: {
-                Text(copy.text(wearing ? .takeOut : .putIn))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                HStack(spacing: 8) {
+                    Image(systemName: wearing ? "square.fill" : "play.fill")
+                        .font(.system(size: 13, weight: .bold))
+                    Text(copy.text(wearing ? .takeOut : .putIn))
+                        .font(.headline)
+                }
+                .foregroundStyle(wearing ? Color.black : Color.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .background(wearing ? Color.white : Palette.green, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .buttonStyle(.borderedProminent)
-            .tint(wearing ? Color.primary : Palette.green)
+            .buttonStyle(.plain)
             .sensoryFeedback(.impact(weight: .medium), trigger: model.document.lastTransition)
             .padding(.horizontal, 20)
-            .padding(.bottom, 12)
+            .padding(.bottom, 20)
         }
         .background(palette.background)
     }

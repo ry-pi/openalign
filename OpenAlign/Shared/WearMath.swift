@@ -189,6 +189,10 @@ enum AlignDates {
         formatter(language: language, format: "EEEE, MMM d", calendar: calendar).string(from: date).uppercased()
     }
 
+    static func homeTitle(_ date: Date, language: String, calendar: Calendar = .current) -> String {
+        formatter(language: language, format: "EEEE, MMM d", calendar: calendar).string(from: date)
+    }
+
     static func longDay(_ date: Date, language: String, calendar: Calendar = .current) -> String {
         formatter(language: language, format: "EEEE, MMMM d", calendar: calendar).string(from: date)
     }

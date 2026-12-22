@@ -14,29 +14,52 @@ struct ModernRootView: View {
 
     var body: some View {
         let palette = Palette(scheme: colorScheme, appearance: appearance, modern: true)
-        TabView(selection: $tab) {
-            ModernHomeView()
-                .tabItem { Label(model.copy.text(.home), systemImage: "house") }
-                .tag(AppTab.home)
-            ModernHistoryView(initialDay: historyDay)
-                .tabItem { Label(model.copy.text(.history), systemImage: "clock.arrow.circlepath") }
-                .tag(AppTab.history)
-            ModernTrayView()
-                .tabItem { Label(model.copy.text(.tray), systemImage: "square.stack.3d.up") }
-                .tag(AppTab.tray)
-            ModernSettingsView()
-                .tabItem { Label(model.copy.text(.settings), systemImage: "gearshape") }
-                .tag(AppTab.settings)
+        tabContent
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 8) {
+                    if model.undoDocument != nil {
+                        modernUndo
+                            .padding(.horizontal, 16)
+                    }
+                    modernTabBar(palette)
+                }
+                .background(palette.background)
+            }
+            .background(palette.background.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch tab {
+        case .home: ModernHomeView()
+        case .history: ModernHistoryView(initialDay: historyDay)
+        case .tray: ModernTrayView()
+        case .settings: ModernSettingsView()
         }
-        .tint(Palette.green)
-        .background(palette.background.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if model.undoDocument != nil {
-                modernUndo
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
+    }
+
+    private func modernTabBar(_ palette: Palette) -> some View {
+        HStack {
+            ForEach(AppTab.allCases, id: \.self) { item in
+                let selected = tab == item
+                Button {
+                    tab = item
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: selected ? item.filledSymbol : item.symbol)
+                            .font(.system(size: 20, weight: .regular))
+                        Text(item.title(model.copy))
+                            .font(.system(size: 10, weight: .medium))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(selected ? Palette.green : palette.muted)
+                }
+                .buttonStyle(.plain)
             }
         }
+        .frame(height: 56)
+        .background(palette.background)
+        .overlay(alignment: .top) { Rectangle().fill(palette.line).frame(height: 1) }
     }
 
     private var modernUndo: some View {

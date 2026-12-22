@@ -9,17 +9,39 @@ final class CalendarAndFixTests: XCTestCase {
         return calendar
     }
 
-    func testTrayCoversInclusiveCalendarDaysAcrossMonthBoundary() {
+    func testTrayCoversStartInclusiveAndEndExclusiveAcrossMonthBoundary() {
         let calendar = utc
         let start = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 1, day: 30, hour: 22))!
         let end = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 2, day: 6, hour: 1))!
         let tray = AlignerTray(id: "t", number: 3, startedAt: WearMath.milliseconds(start), expectedEnd: WearMath.milliseconds(end), extras: [:])
         let jan30 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 1, day: 30))!
+        let feb5 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 2, day: 5))!
         let feb6 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 2, day: 6))!
-        let feb7 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 2, day: 7))!
         XCTAssertTrue(TrayCalendar.covers(tray, day: jan30, calendar: calendar))
-        XCTAssertTrue(TrayCalendar.covers(tray, day: feb6, calendar: calendar))
-        XCTAssertFalse(TrayCalendar.covers(tray, day: feb7, calendar: calendar))
+        XCTAssertTrue(TrayCalendar.covers(tray, day: feb5, calendar: calendar))
+        XCTAssertFalse(TrayCalendar.covers(tray, day: feb6, calendar: calendar))
+    }
+
+    func testSevenDayTrayDoesNotIncludeSwitchDay() {
+        let calendar = utc
+        let start = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 9, hour: 20))!
+        let end = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 16, hour: 20))!
+        let tray = AlignerTray(id: "t14", number: 14, startedAt: WearMath.milliseconds(start), expectedEnd: WearMath.milliseconds(end), extras: [:])
+        let dec15 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 15))!
+        let dec16 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 16))!
+        XCTAssertTrue(TrayCalendar.covers(tray, day: start, calendar: calendar))
+        XCTAssertTrue(TrayCalendar.covers(tray, day: dec15, calendar: calendar))
+        XCTAssertFalse(TrayCalendar.covers(tray, day: dec16, calendar: calendar))
+    }
+
+    func testDecemberGridDropsTrailingOutOfMonthWeek() {
+        var calendar = utc
+        calendar.firstWeekday = 1
+        let month = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 1))!
+        let now = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 13, hour: 22))!
+        let grid = TrayCalendar.grid(month: month, trays: [], sessions: [], now: now, calendar: calendar)
+        XCTAssertEqual(grid.count, 35)
+        XCTAssertFalse(grid.suffix(7).allSatisfy { !$0.inMonth })
     }
 
     func testOverlapPrefersLaterTrayAndMarksSwitch() {

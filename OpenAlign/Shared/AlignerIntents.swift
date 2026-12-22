@@ -54,19 +54,13 @@ struct SetAlignerWearingIntent: SetValueIntent {
 enum AlignerActions {
     static func toggle() {
         var document = WearStore.load()
-        let before = document
         AlignMutations.toggle(&document, now: Date())
-        if document != before {
-            WearStore.save(document)
-        }
+        WearStore.save(document)
     }
 
     static func setWearing(_ wearing: Bool) {
         var document = WearStore.load()
-        let before = document
         AlignMutations.setWearing(&document, wearing: wearing, now: Date())
-        if document != before {
-            WearStore.save(document)
-        }
+        WearStore.save(document)
     }
 }

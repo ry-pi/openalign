@@ -96,6 +96,13 @@ final class SnapshotTests: XCTestCase {
         AppModel(previewDocument: document, now: now, calendar: calendar, uiStyle: style, appearance: style == .modern ? .dark : .oled)
     }
 
+    private func snapshotBackground(_ model: AppModel) -> Color {
+        if model.isModern && model.appearance == .dark {
+            return Color(red: 18 / 255, green: 18 / 255, blue: 20 / 255)
+        }
+        return .black
+    }
+
     private func loadExport() throws -> AlignDocument {
         let url = try XCTUnwrap(Bundle(for: SnapshotTests.self).url(forResource: "aligntrack-export", withExtension: "json"))
         return try AlignDocument.parse(Data(contentsOf: url))
@@ -130,7 +137,7 @@ final class SnapshotTests: XCTestCase {
             .safeAreaPadding(.top, height == nil ? 0 : 59)
             .safeAreaPadding(.bottom, height == nil ? 0 : 34)
             .frame(width: 393, height: measured, alignment: .top)
-            .background(Color.black)
+            .background(snapshotBackground(model))
         let image = try XCTUnwrap(renderWindow(view, size: CGSize(width: 393, height: measured)), "render failed for \(name)")
         let data = try XCTUnwrap(image.pngData(), "PNG encode failed for \(name)")
         XCTAssertGreaterThan(data.count, 8_000, "\(name) looks blank")

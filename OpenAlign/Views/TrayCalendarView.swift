@@ -30,9 +30,12 @@ struct TrayCalendarView: View {
             HStack {
                 if !modern {
                     SectionLabel(text: copy.text(.calendar), palette: palette)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 } else {
                     Text(copy.text(.calendar))
                         .font(.headline)
+                        .lineLimit(1)
                 }
                 Spacer()
                 Button {
@@ -105,27 +108,35 @@ struct TrayCalendarView: View {
         return Button {
             selected = day.date
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 3) {
                 Text("\(calendar.component(.day, from: day.date))")
-                    .font(.system(size: 13, weight: day.isToday ? .bold : .medium))
-                    .foregroundStyle(day.inMonth ? palette.text : palette.muted)
+                    .font(.system(size: 14, weight: day.isToday ? .bold : .medium))
+                    .foregroundStyle(day.inMonth ? palette.text : palette.secondary)
                 if let tray = day.tray {
                     Text("\(tray.number)")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(day.isProjected ? palette.secondary : .white)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(day.isProjected ? palette.secondary : Color.white.opacity(0.92))
                 } else {
                     Text(" ")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 52)
             .background(fill)
-            .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(day.isToday ? Palette.green : (day.isSwitch ? palette.text.opacity(0.45) : Color.clear), lineWidth: day.isToday ? 2 : 1)
+            .overlay(alignment: .topTrailing) {
+                if day.isSwitch {
+                    Circle()
+                        .fill(palette.text.opacity(0.85))
+                        .frame(width: 6, height: 6)
+                        .padding(4)
+                }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .opacity(day.inMonth ? (day.isPast && !day.isToday ? 0.82 : 1) : 0.35)
+            .overlay {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .stroke(day.isToday ? Palette.green : Color.clear, lineWidth: 2)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .opacity(day.inMonth ? (day.isPast && !day.isToday ? 0.88 : 1) : 0.55)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibility(day, copy: copy))
@@ -134,16 +145,24 @@ struct TrayCalendarView: View {
     private func cellFill(_ day: TrayDay, palette: Palette) -> Color {
         guard let tray = day.tray else { return palette.track.opacity(day.inMonth ? 0.55 : 0.25) }
         let color = trayColor(tray.number)
-        if day.isProjected { return color.opacity(0.28) }
-        if day.isActive { return color.opacity(0.92) }
-        return color.opacity(0.7)
+        if day.isProjected { return color.opacity(0.32) }
+        if day.isActive { return color.opacity(0.78) }
+        return color.opacity(0.62)
     }
 
     private func legend(_ palette: Palette, _ copy: Copy) -> some View {
         HStack(spacing: 12) {
-            legendDot(Palette.green, copy.text(.today), palette)
-            legendDot(palette.text.opacity(0.45), copy.text(.switchDay), palette)
-            legendDot(Palette.green.opacity(0.28), copy.text(.projected), palette)
+            HStack(spacing: 4) {
+                RoundedRectangle(cornerRadius: 3)
+                    .stroke(Palette.green, lineWidth: 2)
+                    .frame(width: 10, height: 10)
+                Text(copy.text(.today))
+            }
+            HStack(spacing: 4) {
+                Circle().fill(palette.text.opacity(0.85)).frame(width: 6, height: 6)
+                Text(copy.text(.switchDay))
+            }
+            legendDot(trayColor(1).opacity(0.32), copy.text(.projected), palette)
         }
         .font(.system(size: 11))
         .foregroundStyle(palette.muted)
@@ -221,14 +240,14 @@ struct TrayCalendarView: View {
 
 func trayColor(_ number: Int) -> Color {
     let colors: [Color] = [
-        Palette.green,
-        Color(red: 14 / 255, green: 165 / 255, blue: 233 / 255),
-        Palette.orange,
-        Color(red: 168 / 255, green: 85 / 255, blue: 247 / 255),
-        Color(red: 20 / 255, green: 184 / 255, blue: 166 / 255),
-        Color(red: 244 / 255, green: 63 / 255, blue: 94 / 255),
-        Color(red: 99 / 255, green: 102 / 255, blue: 241 / 255),
-        Color(red: 234 / 255, green: 179 / 255, blue: 8 / 255)
+        Color(red: 72 / 255, green: 112 / 255, blue: 98 / 255),
+        Color(red: 78 / 255, green: 98 / 255, blue: 118 / 255),
+        Color(red: 118 / 255, green: 104 / 255, blue: 82 / 255),
+        Color(red: 96 / 255, green: 90 / 255, blue: 112 / 255),
+        Color(red: 74 / 255, green: 108 / 255, blue: 112 / 255),
+        Color(red: 112 / 255, green: 90 / 255, blue: 92 / 255),
+        Color(red: 90 / 255, green: 100 / 255, blue: 78 / 255),
+        Color(red: 100 / 255, green: 92 / 255, blue: 108 / 255)
     ]
     let index = max(0, number - 1) % colors.count
     return colors[index]

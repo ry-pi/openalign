@@ -23,32 +23,43 @@ struct ModernSettingsView: View {
                 Section {
                     Picker(copy.text(.dailyGoal), selection: goalBinding) {
                         ForEach(goalOptions, id: \.self) { minutes in
-                            Text(goalLabel(minutes, copy)).tag(minutes)
+                            Text(goalMenuLabel(minutes, copy)).tag(minutes)
                         }
                     }
+                    .tint(.primary)
                     Picker(copy.text(.reminder), selection: reminderBinding) {
                         ForEach(reminderOptions, id: \.self) { minutes in
                             Text(reminderLabel(minutes, copy)).tag(minutes)
                         }
                     }
+                    .tint(.primary)
                     Toggle(copy.text(.clock), isOn: clockBinding)
                     Picker(copy.text(.language), selection: languageBinding) {
                         Text("English").tag("en")
                         Text("Español").tag("es")
                     }
+                    .tint(.primary)
                     Picker(copy.text(.appearance), selection: appearanceBinding) {
                         Text(copy.text(.light)).tag(AppearanceMode.light)
                         Text(copy.text(.dark)).tag(AppearanceMode.dark)
                         Text(copy.text(.oled)).tag(AppearanceMode.oled)
                         Text(copy.text(.system)).tag(AppearanceMode.system)
                     }
+                    .tint(.primary)
                     Picker(copy.text(.uiStyle), selection: styleBinding) {
                         Text(copy.text(.uiOpenAlign)).tag(UIStyle.openalign)
                         Text(copy.text(.uiModern)).tag(UIStyle.modern)
                     }
-                    Button(copy.text(.exportData)) { shareItem = ExportFile(url: exportFile()) }
-                    Button(copy.text(.importData)) { importing = true }
-                    Button(copy.text(.debug)) { showDebug = true }
+                    .tint(.primary)
+                    settingsAction(copy.text(.exportData), icon: "square.and.arrow.up") {
+                        shareItem = ExportFile(url: exportFile())
+                    }
+                    settingsAction(copy.text(.importData), icon: "square.and.arrow.down") {
+                        importing = true
+                    }
+                    settingsAction(copy.text(.debug), icon: "ladybug", chevron: true) {
+                        showDebug = true
+                    }
                     if let banner {
                         Text(banner)
                             .foregroundStyle(Palette.green)
@@ -61,6 +72,7 @@ struct ModernSettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .tint(.primary)
         }
         .background(palette.background)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
@@ -137,12 +149,33 @@ struct ModernSettingsView: View {
         switch minutes {
         case 1200: return copy.text(.hours20)
         case 1260: return copy.text(.hours21)
-        case 1320: return copy.text(.hours22)
+        case 1320: return copy.text(.hours22Short)
         case 1380: return copy.text(.hours23)
         default:
             if minutes % 60 == 0 { return "\(minutes / 60) \(copy.text(.hrs))" }
             return "\(minutes) \(copy.text(.mins))"
         }
+    }
+
+    private func goalMenuLabel(_ minutes: Int, _ copy: Copy) -> String {
+        if minutes == 1320 { return copy.text(.hours22) }
+        return goalLabel(minutes, copy)
+    }
+
+    private func settingsAction(_ title: String, icon: String, chevron: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Label(title, systemImage: icon)
+                    .foregroundStyle(.primary)
+                Spacer()
+                if chevron {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private func reminderLabel(_ minutes: Int, _ copy: Copy) -> String {

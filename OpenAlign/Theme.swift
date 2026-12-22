@@ -55,15 +55,16 @@ struct Palette {
 
     var dark: Bool { scheme == .dark }
     var oled: Bool { appearance == .oled || (!modern && dark) }
-    /// Classic AlignTrack dark is OLED black. Modern Dark uses stock greys; OLED is pure black.
+    /// Classic AlignTrack dark is OLED black. Modern Dark uses #121214 / #1C1C1E. OLED is pure black with #111113 cards.
     var background: Color {
         if !dark { return modern ? Color(.systemGroupedBackground) : Color(red: 244 / 255, green: 244 / 255, blue: 246 / 255) }
-        if oled { return .black }
-        return Color(.systemGroupedBackground)
+        if modern && !oled { return Self.modernDarkBackground }
+        return .black
     }
     var card: Color {
         if !dark { return modern ? Color(.secondarySystemGroupedBackground) : .white }
-        if modern && !oled { return Color(.secondarySystemGroupedBackground) }
+        if modern && oled { return Self.modernOLEDCard }
+        if modern { return Self.modernDarkCard }
         return Self.zinc900
     }
     var field: Color { dark ? .black.opacity(0.35) : Color.black.opacity(0.03) }
@@ -87,6 +88,11 @@ struct Palette {
     static let zinc800 = Color(red: 39 / 255, green: 39 / 255, blue: 42 / 255)
     static let zinc900 = Color(red: 24 / 255, green: 24 / 255, blue: 27 / 255)
     static let zinc950 = Color(red: 9 / 255, green: 9 / 255, blue: 11 / 255)
+    static let modernDarkBackground = Color(red: 18 / 255, green: 18 / 255, blue: 20 / 255)
+    static let modernDarkCard = Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255)
+    static let modernOLEDCard = Color(red: 17 / 255, green: 17 / 255, blue: 19 / 255)
+    static let amber = Color(red: 245 / 255, green: 158 / 255, blue: 11 / 255)
+    static let danger = Color(red: 239 / 255, green: 68 / 255, blue: 68 / 255)
 }
 
 struct Card<Content: View>: View {

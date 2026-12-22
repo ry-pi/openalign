@@ -54,7 +54,7 @@ enum WearStore {
         guard sideEffects else { return }
         ReminderSync.sync(document)
         WidgetCenter.shared.reloadAllTimelines()
-        ControlCenter.shared.reloadControls(ofKind: AlignerControlKind.kind)
+        ControlCenter.shared.reloadAllControls()
         StorePing.post()
     }
 
@@ -92,7 +92,7 @@ enum WearStore {
     private static func locateUnlocked() -> Located? {
         var best: Located?
         func consider(_ url: URL, source: String) {
-            guard let data = try? Data(contentsOf: url), !data.isEmpty else { return }
+            guard let data = coordinatedRead(url), !data.isEmpty else { return }
             let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
             if best == nil || modified >= best!.modified {
                 best = Located(url: url, modified: modified, data: data, source: source)
@@ -125,13 +125,32 @@ enum WearStore {
         for identifier in identifiers {
             if let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier) {
                 let url = root.appendingPathComponent(fileName)
-                try? data.write(to: url, options: .atomic)
+                coordinatedWrite(data, to: url)
             }
             UserDefaults(suiteName: identifier)?.set(data, forKey: defaultsKey)
         }
         if !isExtension {
             let url = localURL()
             try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            coordinatedWrite(data, to: url)
+        }
+    }
+
+    private static func coordinatedRead(_ url: URL) -> Data? {
+        var data: Data?
+        var error: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &error) { coordinated in
+            data = try? Data(contentsOf: coordinated)
+        }
+        return data ?? (try? Data(contentsOf: url))
+    }
+
+    private static func coordinatedWrite(_ data: Data, to url: URL) {
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &error) { coordinated in
+            try? data.write(to: coordinated, options: .atomic)
+        }
+        if error != nil {
             try? data.write(to: url, options: .atomic)
         }
     }

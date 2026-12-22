@@ -50,7 +50,7 @@ struct ModernTrayView: View {
                                 HStack {
                                     Text("\(copy.text(.trayNumber)) \(active.number)")
                                         .font(.title3.weight(.semibold))
-                                        .foregroundStyle(.primary)
+                                        .foregroundStyle(labelColor)
                                     Spacer()
                                     let days = WearMath.daysLeft(tray: active, now: now, calendar: calendar)
                                     Text("\(days) \(days == 1 ? copy.text(.dayLeft) : copy.text(.daysLeft))")
@@ -68,6 +68,7 @@ struct ModernTrayView: View {
                                 .foregroundStyle(.secondary)
                             }
                         }
+                        .buttonStyle(.plain)
                         .contextMenu {
                             Button(copy.text(.edit)) { beginEdit(active) }
                             Button(copy.text(.delete), role: .destructive) {
@@ -88,12 +89,13 @@ struct ModernTrayView: View {
                             } label: {
                                 HStack {
                                     Text("\(copy.text(.trayNumber)) \(tray.number)")
-                                        .foregroundStyle(.primary)
+                                        .foregroundStyle(labelColor)
                                     Spacer()
                                     Text("\(AlignDates.shortDay(tray.startedAt, language: model.document.settings.language, calendar: calendar)) – \(AlignDates.shortDay(tray.expectedEnd, language: model.document.settings.language, calendar: calendar))")
                                         .foregroundStyle(.secondary)
                                 }
                             }
+                            .buttonStyle(.plain)
                             .contextMenu {
                                 Button(copy.text(.edit)) { beginEdit(tray) }
                                 Button(copy.text(.delete), role: .destructive) {
@@ -106,11 +108,16 @@ struct ModernTrayView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .contentMargins(.bottom, 28, for: .scrollContent)
         }
         .background(palette.background)
         .sheet(item: $editing) { tray in
             editor(tray, copy: copy)
         }
+    }
+
+    private var labelColor: Color {
+        colorScheme == .dark ? Color.white : Color.primary
     }
 
     private func editor(_ tray: AlignerTray, copy: Copy) -> some View {

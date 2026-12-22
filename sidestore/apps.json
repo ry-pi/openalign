@@ -20,6 +20,15 @@
       "versions": [
         {
           "version": "1.1",
+          "buildVersion": "5",
+          "date": "2026-12-22T14:00:00Z",
+          "localizedDescription": "Modern contrast, tab bar, Dark and OLED surfaces, tray calendar mapping, and Action Button reloads.",
+          "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.1-5/OpenAlign-unsigned.ipa",
+          "size": 2500000,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.1",
           "buildVersion": "4",
           "date": "2026-12-22T12:00:00Z",
           "localizedDescription": "Day-by-day tray calendar, OpenAlign or Modern interface, OLED appearance, and wear-time rounding fixes. AlignTrack backups stay compatible.",

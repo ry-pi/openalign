@@ -61,12 +61,12 @@ struct StatusWidgetView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.wearing ? "Wearing" : "Out")
                         .font(.headline)
-                    Text("\(WearMath.shortDuration(entry.worn)) worn")
+                    Text("\(WearMath.compactDuration(entry.worn)) worn")
                         .font(.caption)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             case .accessoryInline:
-                Text("\(entry.wearing ? "Wearing" : "Out") · \(WearMath.shortDuration(entry.worn))")
+                Text("\(entry.wearing ? "Wearing" : "Out") · \(WearMath.compactDuration(entry.worn))")
             default:
                 home
             }
@@ -83,12 +83,12 @@ struct StatusWidgetView: View {
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(entry.wearing ? WidgetPalette.green : WidgetPalette.orange)
             }
-            Text(WearMath.shortDuration(entry.worn))
-                .font(.system(size: 28, weight: .bold))
+            Text(WearMath.compactDuration(entry.worn))
+                .font(.system(size: 28, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white)
             Text("worn today")
-                .font(.system(size: 13))
-                .foregroundStyle(Color(white: 0.62))
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color(white: 0.68))
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.white.opacity(0.12))

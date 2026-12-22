@@ -15,9 +15,18 @@ enum AppTab: String, CaseIterable {
     var symbol: String {
         switch self {
         case .home: "house"
-        case .history: "clock.arrow.circlepath"
+        case .history: "clock"
         case .tray: "square.stack.3d.up"
         case .settings: "gearshape"
+        }
+    }
+
+    var filledSymbol: String {
+        switch self {
+        case .home: "house.fill"
+        case .history: "clock.fill"
+        case .tray: "square.stack.3d.up.fill"
+        case .settings: "gearshape.fill"
         }
     }
 }

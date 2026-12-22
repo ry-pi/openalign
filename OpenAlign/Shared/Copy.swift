@@ -122,6 +122,7 @@ struct Copy {
         case hours20
         case hours21
         case hours22
+        case hours22Short
         case hours23
         case minutes
         case uiStyle
@@ -244,6 +245,7 @@ struct Copy {
         .hours20: "20 hours",
         .hours21: "21 hours",
         .hours22: "22 hours (Recommended)",
+        .hours22Short: "22 hours",
         .hours23: "23 hours",
         .minutes: "minutes",
         .uiStyle: "Interface",
@@ -366,6 +368,7 @@ struct Copy {
         .hours20: "20 horas",
         .hours21: "21 horas",
         .hours22: "22 horas (Recomendado)",
+        .hours22Short: "22 horas",
         .hours23: "23 horas",
         .minutes: "minutos",
         .uiStyle: "Interfaz",

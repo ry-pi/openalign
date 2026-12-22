@@ -20,12 +20,12 @@ enum TrayCalendar {
         calendar.startOfDay(for: WearMath.date(ms))
     }
 
-    /// Inclusive calendar-day coverage: the start day and the expected-end day both belong to the tray.
+    /// Start day is inclusive. The expected-end calendar day is the switch day and belongs to the next tray.
     static func covers(_ tray: AlignerTray, day: Date, calendar: Calendar) -> Bool {
         let dayStart = calendar.startOfDay(for: day)
         let start = startOfDay(tray.startedAt, calendar: calendar)
         let end = startOfDay(tray.expectedEnd, calendar: calendar)
-        return dayStart >= start && dayStart <= end
+        return dayStart >= start && dayStart < end
     }
 
     static func coveringTrays(on day: Date, in trays: [AlignerTray], calendar: Calendar) -> [AlignerTray] {
@@ -90,7 +90,7 @@ enum TrayCalendar {
             let owner = covering.last
             let previous = calendar.date(byAdding: .day, value: -1, to: date).flatMap { tray(on: $0, in: trays, calendar: calendar) }
             let isSwitch = owner != nil && previous?.id != owner?.id
-            let projected = owner?.id == active?.id && date > today && (activeEnd.map { date <= $0 } ?? false)
+            let projected = owner?.id == active?.id && date > today && (activeEnd.map { date < $0 } ?? false)
             days.append(TrayDay(
                 date: date,
                 tray: owner,
@@ -103,6 +103,9 @@ enum TrayCalendar {
                 inMonth: calendar.isDate(date, equalTo: monthStart, toGranularity: .month),
                 worn: WearMath.worn(sessions: sessions, day: date, now: now, calendar: calendar)
             ))
+        }
+        if days.count == 42, days.suffix(7).allSatisfy({ !$0.inMonth }) {
+            days.removeLast(7)
         }
         return days
     }
