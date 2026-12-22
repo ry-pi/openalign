@@ -28,7 +28,7 @@ enum TrayCalendar {
         return dayStart >= start && dayStart <= end
     }
 
-    static func trays(on day: Date, in trays: [AlignerTray], calendar: Calendar) -> [AlignerTray] {
+    static func coveringTrays(on day: Date, in trays: [AlignerTray], calendar: Calendar) -> [AlignerTray] {
         trays.filter { covers($0, day: day, calendar: calendar) }
             .sorted { lhs, rhs in
                 if lhs.startedAt != rhs.startedAt { return lhs.startedAt < rhs.startedAt }
@@ -38,7 +38,7 @@ enum TrayCalendar {
 
     /// When ranges overlap, the tray that started later owns the day.
     static func tray(on day: Date, in trays: [AlignerTray], calendar: Calendar) -> AlignerTray? {
-        trays(on: day, in: trays, calendar: calendar).last
+        coveringTrays(on: day, in: trays, calendar: calendar).last
     }
 
     static func activeTray(in trays: [AlignerTray]) -> AlignerTray? {
@@ -83,14 +83,15 @@ enum TrayCalendar {
         let today = calendar.startOfDay(for: now)
         let active = activeTray(in: trays)
         let activeEnd = active.map { startOfDay($0.expectedEnd, calendar: calendar) }
-        return (0..<42).compactMap { offset in
-            guard let date = calendar.date(byAdding: .day, value: offset, to: gridStart) else { return nil }
-            let covering = trays(on: date, in: trays, calendar: calendar)
+        var days: [TrayDay] = []
+        for offset in 0..<42 {
+            guard let date = calendar.date(byAdding: .day, value: offset, to: gridStart) else { continue }
+            let covering = coveringTrays(on: date, in: trays, calendar: calendar)
             let owner = covering.last
             let previous = calendar.date(byAdding: .day, value: -1, to: date).flatMap { tray(on: $0, in: trays, calendar: calendar) }
             let isSwitch = owner != nil && previous?.id != owner?.id
             let projected = owner?.id == active?.id && date > today && (activeEnd.map { date <= $0 } ?? false)
-            return TrayDay(
+            days.append(TrayDay(
                 date: date,
                 tray: owner,
                 overlapping: covering,
@@ -101,7 +102,8 @@ enum TrayCalendar {
                 isActive: owner?.id == active?.id,
                 inMonth: calendar.isDate(date, equalTo: monthStart, toGranularity: .month),
                 worn: WearMath.worn(sessions: sessions, day: date, now: now, calendar: calendar)
-            )
+            ))
         }
+        return days
     }
 }

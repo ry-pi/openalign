@@ -75,8 +75,8 @@ struct ModernHeader<Trailing: View>: View {
     }
 }
 
-extension ModernHeader where Trailing == Color {
+extension ModernHeader where Trailing == EmptyView {
     init(title: String) {
-        self.init(title: title) { Color.clear.frame(width: 44, height: 44) }
+        self.init(title: title) { EmptyView() }
     }
 }

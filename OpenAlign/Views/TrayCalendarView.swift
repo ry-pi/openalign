@@ -157,7 +157,7 @@ struct TrayCalendarView: View {
     }
 
     private func daySheet(_ date: Date, palette: Palette, copy: Copy) -> some View {
-        let covering = TrayCalendar.trays(on: date, in: model.document.trays, calendar: calendar)
+        let covering = TrayCalendar.coveringTrays(on: date, in: model.document.trays, calendar: calendar)
         let owner = covering.last
         let worn = WearMath.worn(sessions: model.document.sessions, day: date, now: now, calendar: calendar)
         return NavigationStack {
