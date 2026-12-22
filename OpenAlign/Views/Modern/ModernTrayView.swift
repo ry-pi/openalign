@@ -108,7 +108,7 @@ struct ModernTrayView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .contentMargins(.bottom, 28, for: .scrollContent)
+            .contentMargins(.bottom, 72, for: .scrollContent)
         }
         .background(palette.background)
         .sheet(item: $editing) { tray in

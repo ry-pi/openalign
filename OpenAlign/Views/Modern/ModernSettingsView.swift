@@ -72,6 +72,7 @@ struct ModernSettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .contentMargins(.bottom, 72, for: .scrollContent)
             .tint(.primary)
         }
         .background(palette.background)
@@ -158,8 +159,7 @@ struct ModernSettingsView: View {
     }
 
     private func goalMenuLabel(_ minutes: Int, _ copy: Copy) -> String {
-        if minutes == 1320 { return copy.text(.hours22) }
-        return goalLabel(minutes, copy)
+        goalLabel(minutes, copy)
     }
 
     private func settingsAction(_ title: String, icon: String, chevron: Bool = false, action: @escaping () -> Void) -> some View {
