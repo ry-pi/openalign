@@ -115,7 +115,7 @@ struct TrayCalendarView: View {
                 if let tray = day.tray {
                     Text("\(tray.number)")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(day.isProjected ? palette.secondary : Color.white.opacity(0.92))
+                        .foregroundStyle(trayNumberColor(day, palette: palette))
                 } else {
                     Text(" ")
                         .font(.system(size: 11, weight: .bold))
@@ -142,6 +142,11 @@ struct TrayCalendarView: View {
         .accessibilityLabel(accessibility(day, copy: copy))
     }
 
+    private func trayNumberColor(_ day: TrayDay, palette: Palette) -> Color {
+        if day.isProjected { return palette.secondary }
+        return palette.dark ? Color.white.opacity(0.92) : Color.white
+    }
+
     private func cellFill(_ day: TrayDay, palette: Palette) -> Color {
         guard let tray = day.tray else { return palette.track.opacity(day.inMonth ? 0.55 : 0.25) }
         let color = trayColor(tray.number)
@@ -162,7 +167,12 @@ struct TrayCalendarView: View {
                 Circle().fill(palette.text.opacity(0.85)).frame(width: 6, height: 6)
                 Text(copy.text(.switchDay))
             }
-            legendDot(trayColor(1).opacity(0.32), copy.text(.projected), palette)
+            HStack(spacing: 4) {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(trayColor(1).opacity(palette.dark ? 0.55 : 0.7))
+                    .frame(width: 10, height: 10)
+                Text(copy.text(.projected))
+            }
         }
         .font(.system(size: 11))
         .foregroundStyle(palette.muted)

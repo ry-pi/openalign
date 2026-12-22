@@ -51,13 +51,13 @@ struct ModernSettingsView: View {
                         Text(copy.text(.uiModern)).tag(UIStyle.modern)
                     }
                     .tint(.primary)
-                    settingsAction(copy.text(.exportData), icon: "square.and.arrow.up") {
+                    settingsAction(copy.text(.exportData)) {
                         shareItem = ExportFile(url: exportFile())
                     }
-                    settingsAction(copy.text(.importData), icon: "square.and.arrow.down") {
+                    settingsAction(copy.text(.importData)) {
                         importing = true
                     }
-                    settingsAction(copy.text(.debug), icon: "ladybug", chevron: true) {
+                    settingsAction(copy.text(.debug), chevron: true) {
                         showDebug = true
                     }
                     if let banner {
@@ -162,10 +162,10 @@ struct ModernSettingsView: View {
         goalLabel(minutes, copy)
     }
 
-    private func settingsAction(_ title: String, icon: String, chevron: Bool = false, action: @escaping () -> Void) -> some View {
+    private func settingsAction(_ title: String, chevron: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Label(title, systemImage: icon)
+                Text(title)
                     .foregroundStyle(.primary)
                 Spacer()
                 if chevron {

@@ -22,29 +22,33 @@ struct ModernDayDetailView: View {
         let sessions = WearMath.sessions(on: day, in: model.document.sessions, calendar: calendar)
         let goal = Int64(model.document.settings.dailyGoalMinutes) * WearMath.minute
         return VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                Button(action: onBack) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left")
-                        Text(copy.text(.back))
-                    }
-                    .font(.body.weight(.semibold))
-                }
-                .buttonStyle(.plain)
+            ZStack {
                 Text(title(copy: copy, calendar: calendar, now: now))
                     .font(.title2.weight(.semibold))
-                Spacer(minLength: 8)
-                Button {
-                    addStart = alignContext.date()
-                    addEnd = alignContext.date().addingTimeInterval(3600)
-                    addOpen = false
-                    adding = true
-                } label: {
-                    Image(systemName: "plus")
+                    .frame(maxWidth: .infinity)
+                HStack {
+                    Button(action: onBack) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left")
+                            Text(copy.text(.back))
+                        }
                         .font(.body.weight(.semibold))
-                        .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    Spacer()
+                    Button {
+                        addStart = alignContext.date()
+                        addEnd = alignContext.date().addingTimeInterval(3600)
+                        addOpen = false
+                        adding = true
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Palette.green)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 4)

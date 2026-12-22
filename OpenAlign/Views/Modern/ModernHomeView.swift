@@ -94,6 +94,12 @@ struct ModernHomeView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 50)
                 .background(wearing ? Color.white : Palette.green, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    if wearing && colorScheme == .light {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(Color.black.opacity(0.12), lineWidth: 1)
+                    }
+                }
             }
             .buttonStyle(.plain)
             .sensoryFeedback(.impact(weight: .medium), trigger: model.document.lastTransition)

@@ -90,13 +90,30 @@ final class SnapshotTests: XCTestCase {
         try render("modern-day-detail", height: 852, model: modern) {
             RootView(tab: .history, historyDay: day)
         }
+
+        let oled = model(wearing, style: .modern, appearance: .oled)
+        let light = model(wearing, style: .modern, appearance: .light)
+        try render("modern-home-oled", height: 852, model: oled, scheme: .dark) {
+            RootView()
+        }
+        try render("modern-home-light", height: 852, model: light, scheme: .light) {
+            RootView()
+        }
+        try render("modern-tray-light", height: 1400, model: light, scheme: .light) {
+            RootView(tab: .tray)
+        }
+        try render("modern-settings-light", height: 852, model: light, scheme: .light) {
+            RootView(tab: .settings)
+        }
     }
 
-    private func model(_ document: AlignDocument, style: UIStyle = .openalign) -> AppModel {
-        AppModel(previewDocument: document, now: now, calendar: calendar, uiStyle: style, appearance: style == .modern ? .dark : .oled)
+    private func model(_ document: AlignDocument, style: UIStyle = .openalign, appearance: AppearanceMode? = nil) -> AppModel {
+        let resolved = appearance ?? (style == .modern ? .dark : .oled)
+        return AppModel(previewDocument: document, now: now, calendar: calendar, uiStyle: style, appearance: resolved)
     }
 
     private func snapshotBackground(_ model: AppModel) -> Color {
+        if model.appearance == .light { return Color(red: 242 / 255, green: 242 / 255, blue: 247 / 255) }
         if model.isModern && model.appearance == .dark {
             return Color(red: 18 / 255, green: 18 / 255, blue: 20 / 255)
         }
@@ -108,7 +125,7 @@ final class SnapshotTests: XCTestCase {
         return try AlignDocument.parse(Data(contentsOf: url))
     }
 
-    private func render<V: View>(_ name: String, height: CGFloat?, model: AppModel, @ViewBuilder content: () -> V) throws {
+    private func render<V: View>(_ name: String, height: CGFloat?, model: AppModel, scheme: ColorScheme = .dark, @ViewBuilder content: () -> V) throws {
         let context = AlignContext(now: now, calendar: calendar)
         let measured: CGFloat
         if let height {
@@ -117,7 +134,7 @@ final class SnapshotTests: XCTestCase {
             let probe = content()
                 .environmentObject(model)
                 .environment(\.alignContext, context)
-                .environment(\.colorScheme, .dark)
+                .environment(\.colorScheme, scheme)
                 .environment(\.openAlignAppearance, model.appearance)
                 .environment(\.openAlignModern, model.isModern)
                 .environment(\.snapshotExpanded, true)
@@ -129,16 +146,16 @@ final class SnapshotTests: XCTestCase {
         let view = content()
             .environmentObject(model)
             .environment(\.alignContext, context)
-            .environment(\.colorScheme, .dark)
+            .environment(\.colorScheme, scheme)
             .environment(\.openAlignAppearance, model.appearance)
             .environment(\.openAlignModern, model.isModern)
             .environment(\.snapshotExpanded, true)
-            .preferredColorScheme(.dark)
+            .preferredColorScheme(scheme)
             .safeAreaPadding(.top, height == nil ? 0 : 59)
             .safeAreaPadding(.bottom, height == nil ? 0 : 34)
             .frame(width: 393, height: measured, alignment: .top)
             .background(snapshotBackground(model))
-        let image = try XCTUnwrap(renderWindow(view, size: CGSize(width: 393, height: measured)), "render failed for \(name)")
+        let image = try XCTUnwrap(renderWindow(view, size: CGSize(width: 393, height: measured), scheme: scheme), "render failed for \(name)")
         let data = try XCTUnwrap(image.pngData(), "PNG encode failed for \(name)")
         XCTAssertGreaterThan(data.count, 8_000, "\(name) looks blank")
         XCTAssertEqual(image.size.width, 393, accuracy: 1)
@@ -161,16 +178,17 @@ final class SnapshotTests: XCTestCase {
         add(attachment)
     }
 
-    private func renderWindow<V: View>(_ view: V, size: CGSize) -> UIImage? {
+    private func renderWindow<V: View>(_ view: V, size: CGSize, scheme: ColorScheme) -> UIImage? {
+        let style: UIUserInterfaceStyle = scheme == .light ? .light : .dark
         let host = UIHostingController(rootView: view)
-        host.overrideUserInterfaceStyle = .dark
+        host.overrideUserInterfaceStyle = style
         host.view.frame = CGRect(origin: .zero, size: size)
         host.view.bounds = CGRect(origin: .zero, size: size)
-        host.view.backgroundColor = .black
+        host.view.backgroundColor = style == .light ? UIColor(white: 0.95, alpha: 1) : .black
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow(frame: host.view.frame)
         window.frame = CGRect(origin: .zero, size: size)
-        window.overrideUserInterfaceStyle = .dark
+        window.overrideUserInterfaceStyle = style
         window.rootViewController = host
         window.makeKeyAndVisible()
         host.view.setNeedsLayout()

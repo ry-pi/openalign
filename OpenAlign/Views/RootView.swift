@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppTab: String, CaseIterable {
     case home, history, tray, settings
@@ -72,6 +73,9 @@ struct RootView: View {
             if phase == .active {
                 model.reloadFromDisk()
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            model.reloadFromDisk()
         }
     }
 

@@ -97,6 +97,10 @@ jobs:
           test -f build/snapshots/modern-tray.png
           test -f build/snapshots/modern-settings.png
           test -f build/snapshots/modern-day-detail.png
+          test -f build/snapshots/modern-home-oled.png
+          test -f build/snapshots/modern-home-light.png
+          test -f build/snapshots/modern-tray-light.png
+          test -f build/snapshots/modern-settings-light.png
       - name: Upload screen snapshots
         uses: actions/upload-artifact@v6
         with:

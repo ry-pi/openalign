@@ -17,9 +17,9 @@ final class CalendarAndFixTests: XCTestCase {
         let jan30 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 1, day: 30))!
         let feb5 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 2, day: 5))!
         let feb6 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 2, day: 6))!
-        XCTAssertTrue(TrayCalendar.covers(tray, day: jan30, calendar: calendar))
-        XCTAssertTrue(TrayCalendar.covers(tray, day: feb5, calendar: calendar))
-        XCTAssertFalse(TrayCalendar.covers(tray, day: feb6, calendar: calendar))
+        XCTAssertTrue(TrayCalendar.covers(tray, day: jan30, calendar: calendar, among: [tray]))
+        XCTAssertTrue(TrayCalendar.covers(tray, day: feb5, calendar: calendar, among: [tray]))
+        XCTAssertFalse(TrayCalendar.covers(tray, day: feb6, calendar: calendar, among: [tray]))
     }
 
     func testSevenDayTrayDoesNotIncludeSwitchDay() {
@@ -29,9 +29,34 @@ final class CalendarAndFixTests: XCTestCase {
         let tray = AlignerTray(id: "t14", number: 14, startedAt: WearMath.milliseconds(start), expectedEnd: WearMath.milliseconds(end), extras: [:])
         let dec15 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 15))!
         let dec16 = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 16))!
-        XCTAssertTrue(TrayCalendar.covers(tray, day: start, calendar: calendar))
-        XCTAssertTrue(TrayCalendar.covers(tray, day: dec15, calendar: calendar))
-        XCTAssertFalse(TrayCalendar.covers(tray, day: dec16, calendar: calendar))
+        XCTAssertTrue(TrayCalendar.covers(tray, day: start, calendar: calendar, among: [tray]))
+        XCTAssertTrue(TrayCalendar.covers(tray, day: dec15, calendar: calendar, among: [tray]))
+        XCTAssertFalse(TrayCalendar.covers(tray, day: dec16, calendar: calendar, among: [tray]))
+    }
+
+    func testAdjacentTrayEndIsExclusiveOnSwitchDay() {
+        let calendar = utc
+        let firstStart = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 2))!
+        let switchDay = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 9))!
+        let trays = [
+            AlignerTray(id: "t13", number: 13, startedAt: WearMath.milliseconds(firstStart), expectedEnd: WearMath.milliseconds(switchDay), extras: [:]),
+            AlignerTray(id: "t14", number: 14, startedAt: WearMath.milliseconds(switchDay), expectedEnd: WearMath.milliseconds(calendar.date(byAdding: .day, value: 7, to: switchDay)!), extras: [:])
+        ]
+        XCTAssertEqual(TrayCalendar.tray(on: switchDay, in: trays, calendar: calendar)?.id, "t14")
+        XCTAssertFalse(TrayCalendar.covers(trays[0], day: switchDay, calendar: calendar, among: trays))
+    }
+
+    func testGappedTrayIncludesItsEndDate() {
+        let calendar = utc
+        let start = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 11, day: 25))!
+        let end = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 1))!
+        let next = calendar.date(from: DateComponents(timeZone: calendar.timeZone, year: 2026, month: 12, day: 2))!
+        let trays = [
+            AlignerTray(id: "t12", number: 12, startedAt: WearMath.milliseconds(start), expectedEnd: WearMath.milliseconds(end), extras: [:]),
+            AlignerTray(id: "t13", number: 13, startedAt: WearMath.milliseconds(next), expectedEnd: WearMath.milliseconds(calendar.date(byAdding: .day, value: 7, to: next)!), extras: [:])
+        ]
+        XCTAssertEqual(TrayCalendar.tray(on: end, in: trays, calendar: calendar)?.id, "t12")
+        XCTAssertEqual(TrayCalendar.tray(on: end, in: trays, calendar: calendar)?.number, 12)
     }
 
     func testDecemberGridDropsTrailingOutOfMonthWeek() {
@@ -140,6 +165,18 @@ final class CalendarAndFixTests: XCTestCase {
         XCTAssertEqual(UIPreferences.style, .modern)
         XCTAssertEqual(UIPreferences.resolvedAppearance(documentMode: "dark"), .oled)
         UIPreferences.store = .standard
+    }
+
+    func testEveryCopyKeyHasEnglishAndSpanish() {
+        for key in Copy.Key.allCases {
+            XCTAssertNotNil(Copy.english[key], "missing English \(key.rawValue)")
+            XCTAssertNotNil(Copy.spanish[key], "missing Spanish \(key.rawValue)")
+            XCTAssertFalse((Copy.spanish[key] ?? "").isEmpty)
+        }
+        XCTAssertEqual(Copy(language: "es").text(.uiStyle), "Interfaz")
+        XCTAssertEqual(Copy(language: "es").text(.calendar), "Calendario de alineadores")
+        XCTAssertEqual(Copy(language: "es").text(.projected), "Previsto")
+        XCTAssertEqual(Copy(language: "es").text(.oled), "OLED")
     }
 
     func testRepairClosesOpenSessionWhenOut() {

@@ -52,15 +52,29 @@ struct SetAlignerWearingIntent: SetValueIntent {
 }
 
 enum AlignerActions {
+    private static let lock = NSLock()
+    private static var lastAction = Date.distantPast
+
     static func toggle() {
+        guard beginAction() else { return }
         var document = WearStore.load()
         AlignMutations.toggle(&document, now: Date())
         WearStore.save(document)
     }
 
     static func setWearing(_ wearing: Bool) {
+        guard beginAction() else { return }
         var document = WearStore.load()
         AlignMutations.setWearing(&document, wearing: wearing, now: Date())
         WearStore.save(document)
+    }
+
+    private static func beginAction() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        let now = Date()
+        guard now.timeIntervalSince(lastAction) > 0.45 else { return false }
+        lastAction = now
+        return true
     }
 }

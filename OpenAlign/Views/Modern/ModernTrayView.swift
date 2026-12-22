@@ -37,7 +37,9 @@ struct ModernTrayView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.body.weight(.semibold))
+                        .foregroundStyle(Palette.green)
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(copy.text(.addNextTray))
             }
             List {

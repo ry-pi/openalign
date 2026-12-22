@@ -6,7 +6,7 @@ struct DebugView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
-    @State private var report = "Running checks…"
+    @State private var report = ""
     @State private var copied = false
 
     var body: some View {
@@ -36,7 +36,7 @@ struct DebugView: View {
                 UIPasteboard.general.string = report
                 copied = true
             } label: {
-                Text(copied ? "Copied" : "Copy Report")
+                Text(copied ? model.copy.text(.copied) : model.copy.text(.copyReport))
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(palette.takeOutText)
                     .frame(maxWidth: .infinity)
@@ -51,7 +51,10 @@ struct DebugView: View {
         .background(palette.background.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
-        .task { await run() }
+        .task {
+            report = model.copy.text(.runningChecks)
+            await run()
+        }
     }
 
     private func run() async {

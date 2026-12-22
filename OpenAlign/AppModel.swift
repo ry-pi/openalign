@@ -11,6 +11,7 @@ final class AppModel: ObservableObject {
     var snapshotCalendar: Calendar?
     private var undoTask: Task<Void, Never>?
     private var changeToken: NSObjectProtocol?
+    private var lastStoreStamp: Date?
     private let persistsPreferences: Bool
 
     /// In-memory model for screen snapshots. Does not read or write storage.
@@ -29,6 +30,7 @@ final class AppModel: ObservableObject {
         uiStyle = UIPreferences.style
         appearance = UIPreferences.resolvedAppearance(documentMode: loaded.settings.darkMode)
         persistsPreferences = true
+        lastStoreStamp = WearStore.modificationStamp()
         let center = CFNotificationCenterGetDarwinNotifyCenter()
         CFNotificationCenterAddObserver(center, nil, { _, _, _, _, _ in
             DispatchQueue.main.async {
@@ -65,9 +67,11 @@ final class AppModel: ObservableObject {
 
     func reloadFromDisk() {
         guard snapshotNow == nil else { return }
+        let stamp = WearStore.modificationStamp()
         let loaded = WearStore.load()
-        if loaded != document {
+        if loaded != document || (stamp != nil && stamp != lastStoreStamp) {
             document = loaded
+            lastStoreStamp = stamp
         }
         if persistsPreferences {
             uiStyle = UIPreferences.style

@@ -20,16 +20,25 @@ enum TrayCalendar {
         calendar.startOfDay(for: WearMath.date(ms))
     }
 
-    /// Start day is inclusive. The expected-end calendar day is the switch day and belongs to the next tray.
-    static func covers(_ tray: AlignerTray, day: Date, calendar: Calendar) -> Bool {
+    /// Start day is inclusive. The end day is exclusive only when another tray starts that day,
+    /// or when this is the active tray and the end date is its planned switch day.
+    static func covers(_ tray: AlignerTray, day: Date, calendar: Calendar, among trays: [AlignerTray] = []) -> Bool {
         let dayStart = calendar.startOfDay(for: day)
         let start = startOfDay(tray.startedAt, calendar: calendar)
         let end = startOfDay(tray.expectedEnd, calendar: calendar)
-        return dayStart >= start && dayStart < end
+        guard dayStart >= start else { return false }
+        if dayStart < end { return true }
+        guard dayStart == end else { return false }
+        let nextStarts = trays.contains { other in
+            other.id != tray.id && startOfDay(other.startedAt, calendar: calendar) == end
+        }
+        if nextStarts { return false }
+        if activeTray(in: trays)?.id == tray.id { return false }
+        return true
     }
 
     static func coveringTrays(on day: Date, in trays: [AlignerTray], calendar: Calendar) -> [AlignerTray] {
-        trays.filter { covers($0, day: day, calendar: calendar) }
+        trays.filter { covers($0, day: day, calendar: calendar, among: trays) }
             .sorted { lhs, rhs in
                 if lhs.startedAt != rhs.startedAt { return lhs.startedAt < rhs.startedAt }
                 return lhs.number < rhs.number
@@ -90,7 +99,7 @@ enum TrayCalendar {
             let owner = covering.last
             let previous = calendar.date(byAdding: .day, value: -1, to: date).flatMap { tray(on: $0, in: trays, calendar: calendar) }
             let isSwitch = owner != nil && previous?.id != owner?.id
-            let projected = owner?.id == active?.id && date > today && (activeEnd.map { date < $0 } ?? false)
+            let projected = owner?.id == active?.id && date > today && (activeEnd.map { date < $0 || (date == $0 && coveringTrays(on: date, in: trays, calendar: calendar).contains { $0.id == active?.id }) } ?? false)
             days.append(TrayDay(
                 date: date,
                 tray: owner,

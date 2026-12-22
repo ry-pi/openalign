@@ -44,7 +44,7 @@ struct ModernHistoryView: View {
                             .foregroundStyle(compliance(average, goal: goal))
                     }
                     chart(days: days, wears: wears, goal: goal, palette: palette, copy: copy)
-                        .frame(height: 132)
+                        .frame(height: 156)
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
                 }
                 Section {
@@ -63,7 +63,15 @@ struct ModernHistoryView: View {
 
     private func chart(days: [Date], wears: [Int64], goal: Int64, palette: Palette, copy: Copy) -> some View {
         let goalFraction = min(1, CGFloat(model.document.settings.dailyGoalMinutes) / 1440)
-        return VStack(spacing: 8) {
+        return VStack(spacing: 6) {
+            HStack {
+                Text(copy.text(.goal))
+                    .foregroundStyle(palette.muted)
+                Spacer()
+                Text(copy.text(.minSafe))
+                    .foregroundStyle(Palette.danger.opacity(0.9))
+            }
+            .font(.system(size: 10, weight: .semibold))
             GeometryReader { geo in
                 let height = geo.size.height
                 let width = geo.size.width
@@ -94,14 +102,6 @@ struct ModernHistoryView: View {
                         path.addLine(to: CGPoint(x: width, y: goalY))
                     }
                     .stroke(palette.muted.opacity(0.85), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                    Text(copy.text(.minSafe))
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(Palette.danger.opacity(0.85))
-                        .position(x: width - 52, y: max(8, safeY - 8))
-                    Text(copy.text(.goal))
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(palette.muted)
-                        .position(x: 22, y: max(8, goalY - 8))
                 }
             }
             HStack(spacing: 8) {

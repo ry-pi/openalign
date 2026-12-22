@@ -20,6 +20,15 @@
       "versions": [
         {
           "version": "1.1",
+          "buildVersion": "6",
+          "date": "2026-12-22T15:00:00Z",
+          "localizedDescription": "Tray calendar gap fix, chart labels, Light and OLED checks, Spanish strings, and Action Button sync.",
+          "downloadURL": "https://github.com/ry-pi/openalign/releases/download/v1.1-6/OpenAlign-unsigned.ipa",
+          "size": 2500000,
+          "minOSVersion": "18.0"
+        },
+        {
+          "version": "1.1",
           "buildVersion": "5",
           "date": "2026-12-22T14:00:00Z",
           "localizedDescription": "Modern contrast, tab bar, Dark and OLED surfaces, tray calendar mapping, and Action Button reloads.",

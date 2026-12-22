@@ -58,6 +58,12 @@ enum WearStore {
         StorePing.post()
     }
 
+    static func modificationStamp() -> Date? {
+        lock.lock()
+        defer { lock.unlock() }
+        return locateUnlocked()?.modified
+    }
+
     static func storageReport() -> String {
         lock.lock()
         let located = locateUnlocked()

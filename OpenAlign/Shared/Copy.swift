@@ -18,7 +18,7 @@ struct Copy {
         return value
     }
 
-    enum Key: String {
+    enum Key: String, CaseIterable {
         case home
         case history
         case tray
@@ -139,6 +139,9 @@ struct Copy {
         case month
         case gap
         case wearLogged
+        case copyReport
+        case copied
+        case runningChecks
     }
 
     static let english: [Key: String] = [
@@ -261,7 +264,10 @@ struct Copy {
         .delete: "Delete",
         .month: "Month",
         .gap: "No tray this day",
-        .wearLogged: "Wear logged"
+        .wearLogged: "Wear logged",
+        .copyReport: "Copy Report",
+        .copied: "Copied",
+        .runningChecks: "Running checks…"
     ]
 
     static let spanish: [Key: String] = [
@@ -384,6 +390,9 @@ struct Copy {
         .delete: "Eliminar",
         .month: "Mes",
         .gap: "Sin alineador este día",
-        .wearLogged: "Uso registrado"
+        .wearLogged: "Uso registrado",
+        .copyReport: "Copiar informe",
+        .copied: "Copiado",
+        .runningChecks: "Ejecutando comprobaciones…"
     ]
 }
