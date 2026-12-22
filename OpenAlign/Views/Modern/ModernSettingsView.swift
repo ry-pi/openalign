@@ -72,7 +72,7 @@ struct ModernSettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .contentMargins(.bottom, 72, for: .scrollContent)
+            .safeAreaPadding(.bottom, 16)
             .tint(.primary)
         }
         .background(palette.background)

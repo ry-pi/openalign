@@ -55,7 +55,8 @@ struct ModernHistoryView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .contentMargins(.bottom, 72, for: .scrollContent)
+            .safeAreaPadding(.bottom, 16)
+            .contentMargins(.bottom, 24, for: .scrollContent)
         }
         .background(palette.background)
     }

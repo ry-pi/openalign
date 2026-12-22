@@ -85,6 +85,7 @@ struct ModernDayDetailView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
+            .safeAreaPadding(.bottom, 16)
         }
         .background(palette.background)
     }
