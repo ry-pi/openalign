@@ -14,18 +14,17 @@ struct ModernRootView: View {
 
     var body: some View {
         let palette = Palette(scheme: colorScheme, appearance: appearance, modern: true)
-        tabContent
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 8) {
-                    if model.undoDocument != nil {
-                        modernUndo
-                            .padding(.horizontal, 16)
-                    }
-                    modernTabBar(palette)
-                }
-                .background(palette.background)
+        VStack(spacing: 0) {
+            tabContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if model.undoDocument != nil {
+                modernUndo
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
             }
-            .background(palette.background.ignoresSafeArea())
+            modernTabBar(palette)
+        }
+        .background(palette.background.ignoresSafeArea())
     }
 
     @ViewBuilder
