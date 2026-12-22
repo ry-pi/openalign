@@ -24,9 +24,10 @@ final class AppModel: ObservableObject {
     }
 
     init() {
-        document = WearStore.load()
+        let loaded = WearStore.load()
+        document = loaded
         uiStyle = UIPreferences.style
-        appearance = UIPreferences.resolvedAppearance(documentMode: document.settings.darkMode)
+        appearance = UIPreferences.resolvedAppearance(documentMode: loaded.settings.darkMode)
         persistsPreferences = true
         let center = CFNotificationCenterGetDarwinNotifyCenter()
         CFNotificationCenterAddObserver(center, nil, { _, _, _, _, _ in
